@@ -1205,6 +1205,62 @@ body {
 .set-title { font-weight: 900; }
 .stamp { font-weight: 900; }
 
+/* ---------- 8-b) 3단계 문제 풀기 루프 (STEP 2 랜덤 10문제 · STEP 3 자유 선택) ---------- */
+.q-step { padding: 14px; }
+.q-step .set-ico { width: 46px; height: 46px; min-width: 46px; border-radius: 14px; }
+.q-step .set-title { font-size: 14.5px; }
+.step-pill {
+  display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 999px;
+  background: var(--indigo-soft); color: var(--key-ink); font-size: 10px; font-weight: 900; letter-spacing: .02em;
+  white-space: nowrap;
+}
+.q-rand .set-ico {
+  background: linear-gradient(180deg, #38BDF8 0%, #0369A1 100%);
+  color: #FFFFFF; border: 2px solid #075985;
+  box-shadow: 0 3px 0 #0C4A6E, inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+.q-rand.done .step-pill { background: var(--emerald-soft); color: var(--emerald-ink); }
+.q-rand .stamp { flex: 0 0 auto; }
+.q-free.locked { background: var(--fill); border-color: var(--line); border-style: dashed; box-shadow: none; }
+.q-free.locked .set-ico { background: var(--fill-2); color: var(--quiet); border: 2px solid var(--line); box-shadow: none; }
+.q-free.locked .set-title { color: var(--quiet); }
+.q-free.locked .step-pill { background: var(--fill-2); color: var(--quiet); }
+.free-choice-btn {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; margin: 0;
+  background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; min-height: 44px;
+  transition: transform .08s ease-out;
+}
+.free-choice-btn:active { transform: scale(.985); }
+.free-choice-btn .set-info { display: flex; flex-direction: column; align-items: flex-start; }
+.free-choice-btn .small { display: block; }
+.free-lock { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; color: var(--faint); background: var(--fill-2); }
+.free-lock .ic { width: 17px; height: 17px; }
+.q-free.open {
+  border-color: #F59E0B;
+  background: linear-gradient(140deg, color-mix(in srgb, #10B981 18%, var(--card)) 0%, color-mix(in srgb, #FBBF24 18%, var(--card)) 100%);
+  box-shadow: 0 4px 0 #B45309, 0 10px 22px rgba(245, 158, 11, .18);
+}
+.q-free.open .set-ico {
+  background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%);
+  color: #5A3600; border: 2px solid #B45309;
+  box-shadow: 0 3px 0 #92400E, inset 0 2px 0 rgba(255, 255, 255, .55);
+}
+.q-free.open .step-pill { background: rgba(6, 95, 70, .14); color: #065F46; }
+.q-free.open .set-title { color: #065F46; }
+@media (prefers-color-scheme: dark) {
+  .q-free.open .step-pill { background: rgba(167, 243, 208, .18); color: #A7F3D0; }
+  .q-free.open .set-title { color: #A7F3D0; }
+}
+#solveFreeChoice { scroll-margin-top: 86px; }
+#solveFreeChoice.free-hl { animation: freeHl 2.4s ease-out; border-radius: 18px; }
+@keyframes freeHl {
+  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, .55); }
+  18% { box-shadow: 0 0 0 6px rgba(79, 70, 229, .5), 0 0 0 12px rgba(16, 185, 129, .22); }
+  60% { box-shadow: 0 0 0 5px rgba(79, 70, 229, .28), 0 0 0 10px rgba(16, 185, 129, .12); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+}
+@media (prefers-reduced-motion: reduce) { #solveFreeChoice.free-hl { animation: none; outline: 3px solid var(--key); } }
+
 /* ---------- 9) 오늘의 퀘스트 (블루 카드) ---------- */
 .q-daily .quest-row {
   background: #F3F7FF;
@@ -2136,6 +2192,7 @@ const ECON = {
   monthlyGoal: { days: 20, weeks: 4, monsters: 20 },
   baeminMax: 3,
   bossReward: 50, bossPass: 8, bossTotal: 10,
+  randPer: 3, randCap: 30,
   shieldCost: 150, flashSec: 60
 };
 const ITEMS = {
@@ -3555,6 +3612,9 @@ function renderHome() {
   (d.setDone ? '<button class="btn ghost sm block mt10" type="button" data-act="start-mix">' + icon('refresh', 'ic-sm') + ' 연습으로 더 풀기 (5문제 · 코인 없음)</button>' : '') +
   '</section>';
 
+  /* 🎯 3단계 문제 풀기 루프 — STEP 2 랜덤 10문제 → STEP 3 자유 선택 해금 */
+  html += loopCardsHtml();
+
   /* 주말 보스 레이드 */
   html += bossCardHtml();
 
@@ -3741,6 +3801,100 @@ function bossCardHtml() {
     '</section>';
 }
 
+/* ---------- 홈: 3단계 문제 풀기 루프 (STEP 1 오늘의 세트 → STEP 2 랜덤 10문제 → STEP 3 자유 선택) ---------- */
+function getRandDone(date) { date = date || today(); return LS.get('sq:rand_done:' + date, null); }
+function isRandDoneToday() { const r = getRandDone(); return !!(r && r.done); }
+function getSetTodayIds(date) { const r = LS.get('sq:set_ids:' + (date || today()), null); return (r && r.ids && r.ids.length) ? r.ids : []; }
+function saveSetTodayIds(items) {
+  const ids = [];
+  (items || []).forEach(function (it) { const id = it.baseId || String(it.qid || '').split('~')[0]; if (id && ids.indexOf(id) < 0) ids.push(id); });
+  LS.set('sq:set_ids:' + today(), { date: today(), ids: ids });
+}
+function loopProgress() {
+  const setOk = !!getDaily().setDone, randOk = isRandDoneToday();
+  return { set: setOk, rand: randOk, n: (setOk ? 1 : 0) + (randOk ? 1 : 0), unlocked: setOk && randOk };
+}
+function randBonusFor(correct) { return Math.min(ECON.randCap, Math.max(0, correct || 0) * ECON.randPer); }
+function loopCardsHtml() {
+  const p = loopProgress();
+  const rd = getRandDone();
+  const rnd = '<section class="card q-step q-rand' + (p.rand ? ' done' : '') + '" id="randCard" data-state="' + (p.rand ? 'done' : 'ready') + '" aria-label="랜덤 문제 풀기">' +
+    '<div class="set-card">' +
+      '<div class="set-ico">' + icon('sparkle') + '</div>' +
+      '<div class="set-info">' +
+        '<div class="set-title"><span class="step-pill">STEP 2</span>랜덤 문제 풀기</div>' +
+        '<div class="small muted mt6">' + (p.rand
+          ? '랜덤 10문제 완료 ✓ · 정답률 ' + Math.round((rd.accuracy || 0) * 100) + '% · 보너스 +' + (rd.bonus || 0) + '코인 획득'
+          : '수학·과학·국어·영어·상식 전 과목 랜덤 10문제 · 정답당 +3코인 (최대 +30)') + '</div>' +
+      '</div>' +
+      (p.rand
+        ? '<span class="stamp">' + icon('check', 'ic-sm') + '완료</span>'
+        : '<button class="btn primary sm" type="button" data-act="rand-start">랜덤 시작</button>') +
+    '</div>' +
+    (p.rand ? '<button class="btn ghost sm block mt10" type="button" data-act="rand-start">' + icon('refresh', 'ic-sm') + ' 랜덤 다시 풀기 (연습 · 보너스 없음)</button>' : '') +
+  '</section>';
+  let free;
+  if (p.unlocked) {
+    free = '<section class="card q-step q-free open" id="freeCard" data-state="open" aria-label="자유 선택 문제 풀기">' +
+      '<div class="set-card">' +
+        '<div class="set-ico">' + icon('crown') + '</div>' +
+        '<div class="set-info">' +
+          '<div class="set-title"><span class="step-pill">STEP 3</span>🎉 자유 선택 열림!</div>' +
+          '<div class="small muted mt6">국어·영어·수학·과학·상식 과목과 난이도·문제 수를 직접 골라 풀어요</div>' +
+        '</div>' +
+      '</div>' +
+      '<button class="btn emerald block sm mt10" type="button" data-act="free-pick">' + icon('pencil', 'ic-sm') + ' 직접 골라 풀기</button>' +
+    '</section>';
+  } else {
+    free = '<section class="card q-step q-free locked" id="freeCard" data-state="locked" aria-label="자유 선택 문제 풀기">' +
+      '<button class="free-choice-btn" type="button" data-act="free-pick">' +
+        '<span class="set-ico">' + icon('lock') + '</span>' +
+        '<span class="set-info">' +
+          '<span class="set-title"><span class="step-pill">STEP 3</span>자유 선택 문제 풀기</span>' +
+          '<span class="small muted mt6">오늘의 세트 + 랜덤 10문제 완료하면 열려요! (' + p.n + '/2)</span>' +
+        '</span>' +
+        '<span class="free-lock" aria-hidden="true">' + icon('lock', 'ic-sm') + '</span>' +
+      '</button>' +
+    '</section>';
+  }
+  return rnd + free;
+}
+/* STEP 2 — 현재 학년 밴드 전 과목(국어·영어·수학·과학·상식) 랜덤 10문제. 오늘의 세트 문항 id는 우선 제외 */
+function startRandom() {
+  const setIds = getSetTodayIds();
+  const items = [];
+  SUBJ_ORDER.forEach(function (s) {
+    const all = BANK.filter(function (q) { return inBand(q) && q.s === s; });
+    const pref = all.filter(function (q) { return setIds.indexOf(q.id) < 0; });
+    let picked = pickFromPool(pref, Math.min(2, pref.length));
+    if (picked.length < 2) {
+      const rest = all.filter(function (q) { return picked.indexOf(q) < 0; });
+      picked = picked.concat(pickFromPool(rest, 2 - picked.length));
+    }
+    picked.forEach(function (q) { items.push(makeItem(q)); });
+  });
+  if (!items.length) { toast('문제가 없어요.'); return; }
+  openQuiz({ mode: 'rand', items: shuffle(items) });
+}
+/* STEP 3 — 해금되면 문제풀기 탭의 자유 선택(과목 칩·난이도·문제 수)으로 이동 + 스크롤 하이라이트 */
+function openFreeChoice() {
+  const p = loopProgress();
+  if (!p.unlocked) {
+    if (!p.set) toast('오늘의 세트부터 완료해 주세요! 남은 단계 (' + p.n + '/2)', 2400);
+    else toast('랜덤 10문제를 완료하면 자유 선택이 열려요! (' + p.n + '/2)', 2400);
+    return;
+  }
+  solveMode = 'quiz';
+  try { sessionStorage.setItem('sq_solve_mode', 'quiz'); } catch (e) {}
+  setTab('solve');
+  setTimeout(function () {
+    const el = document.getElementById('solveFreeChoice');
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    el.classList.remove('free-hl'); void el.offsetWidth; el.classList.add('free-hl');
+  }, 90);
+}
+
 /* ------------------------------ SOLVE ------------------------------ */
 function freqFocusOn() { return getSettings().freqFocus !== false; }
 function toggleFreqFocus() {
@@ -3793,7 +3947,7 @@ function renderSolve() {
     '<span class="switch" aria-hidden="true"></span></button>';
 
   html += '<div class="section-title"><span>과목</span><span class="muted tiny">과목당 ' + bandSubjectTotal(sel.subject) + '문제</span></div>';
-  html += '<section class="subj-grid">';
+  html += '<section class="subj-grid" id="solveFreeChoice">';
   SUBJ_ORDER.forEach(function (s) {
     const S = SUBJECTS[s];
     html += '<button class="subj-tile' + (sel.subject === s ? ' on' : '') + '" type="button" data-act="pick-subject:' + s + '">' +
@@ -4553,6 +4707,7 @@ function startSet() {
     }
     picked.forEach(function (q) { items.push(makeItem(q)); });
   });
+  saveSetTodayIds(items);
   if (focus) {
     /* 최빈출(핵심 빈출 유형) 문항을 우선 배치(앞쪽), 그 안에서 과목을 섞어요 */
     const hotItems = shuffle(items.filter(function (it) { return it.freq === '최빈출'; }));
@@ -4608,9 +4763,10 @@ function openQuiz(opts) {
   session = Object.assign({
     idx: 0, combo: 0, maxCombo: 0, correct: 0, total: 0, leaves: 0, leaveSec: 0,
     graded: false, selected: null, timeout: false, hintShown: false, proofs: {},
-    gain: { set: 0, acc: 0, combo: 0, monster: 0, streak: 0, proof: 0, boss: 0 },
+    gain: { set: 0, acc: 0, combo: 0, monster: 0, streak: 0, proof: 0, boss: 0, rand: 0 },
     gateReady: true, gateLeft: 0, gateTimer: null, finished: false, monsterCleared: false,
     bossHp: null, bossMax: ECON.bossPass, bossCleared: false, bossJustCleared: false, bossTest: false, bossNewBadge: false,
+    randJustDone: false,
     startedAt: Date.now()
   }, opts);
   if (!session.gain.boss) session.gain.boss = 0;
@@ -4650,7 +4806,7 @@ function proofBoxHtml(item) {
 
 function renderQuiz() {
   const s = session; const item = s.items[s.idx]; const total = s.items.length;
-  const modeLabel = s.mode === 'set' ? '오늘의 세트' : s.mode === 'monster' ? '몬스터 재도전' : s.mode === 'boss' ? '보스 레이드' : '연습';
+  const modeLabel = s.mode === 'set' ? '오늘의 세트' : s.mode === 'rand' ? '랜덤 10문제' : s.mode === 'monster' ? '몬스터 재도전' : s.mode === 'boss' ? '보스 레이드' : '연습';
   const S = SUBJECTS[item.s];
   const progress = Math.round(((s.idx + (s.graded ? 1 : 0)) / total) * 100);
   let battle = '';
@@ -5127,7 +5283,7 @@ function exitQuizFlow() {
   const s = session; if (!s) return;
   if (s.finished) { closeQuiz(); renderTab(); return; }
   openModal('<div class="sheet-grip"></div><h3 class="sheet-title">풀이를 그만둘까요?</h3>' +
-    '<div class="sheet-body">지금까지 푼 문제는 기록돼요. ' + (s.mode === 'set' ? '오늘의 세트는 완료되지 않아요.' : '') + '</div>' +
+    '<div class="sheet-body">지금까지 푼 문제는 기록돼요. ' + (s.mode === 'set' ? '오늘의 세트는 완료되지 않아요.' : s.mode === 'rand' ? '랜덤 10문제는 완료되지 않아요.' : '') + '</div>' +
     '<div class="sheet-actions"><button class="btn" type="button" data-act="modal-close">계속 풀기</button><button class="btn danger" type="button" data-act="quiz-exit-ok">나가기</button></div>', { center: true });
 }
 
@@ -5180,15 +5336,40 @@ function finishQuiz() {
     updateTopbar(true);
     return;
   }
+  if (s.mode === 'rand') {
+    const rkey = 'sq:rand_done:' + today();
+    const prev = LS.get(rkey, null);
+    const rec = Object.assign({ date: today(), done: false, attempts: 0, best: 0, bonus: 0 }, prev || {});
+    rec.attempts = (rec.attempts || 0) + 1;
+    rec.best = Math.max(rec.best || 0, s.correct);
+    rec.last = { correct: s.correct, total: s.total, at: Date.now() };
+    if (!rec.done) {
+      rec.done = true; rec.correct = s.correct; rec.total = s.total; rec.accuracy = accuracy; rec.doneAt = Date.now();
+      const rb = randBonusFor(s.correct);
+      rec.bonus = rb;
+      if (rb > 0) { grantCoins(rb); const lr = getLog(); lr.coins += rb; saveLog(lr); s.gain.rand = rb; }
+      s.randJustDone = true;
+    }
+    LS.set(rkey, rec);
+  }
   checkBadges();
   renderResult({ accuracy: accuracy, withheld: withheld });
   updateTopbar(true);
   /* ✨ 미션 클리어 전체 화면 축하 — 별 쏟아짐 + 환호 음성 + 팡파레 */
   if (s.mode === 'set' && !withheld) {
     const tc = s.gain.set + s.gain.acc + s.gain.combo + s.gain.streak + s.gain.proof;
+    const freeNow = isRandDoneToday();
     setPetMood('wow', 9000);
-    celebrateMission('MISSION CLEAR!', '오늘의 세트 완료! 정답률 ' + Math.round(accuracy * 100) + '%', { voice: 'cheer', badges: (tc > 0 ? ['+' + tc + ' 코인'] : []).concat([s.correct + ' / ' + s.total + ' 정답']) });
+    celebrateMission('MISSION CLEAR!', '오늘의 세트 완료! 정답률 ' + Math.round(accuracy * 100) + '%' + (freeNow ? ' · 🎉 자유 선택 오픈!' : ''), { voice: 'cheer', badges: (tc > 0 ? ['+' + tc + ' 코인'] : []).concat([s.correct + ' / ' + s.total + ' 정답']).concat(freeNow ? ['자유 선택 열림!'] : []) });
     if (tc > 0) flyCoins(null, 5);
+  } else if (s.mode === 'rand' && s.randJustDone) {
+    const rb = s.gain.rand || 0;
+    const openNow = loopProgress().unlocked;
+    const bdg = ['랜덤 10문제 완료 ✓'].concat(rb > 0 ? ['+' + rb + ' 코인'] : []).concat([s.correct + ' / ' + s.total + ' 정답']).concat(openNow ? ['자유 선택 열림!'] : []);
+    setPetMood('wow', 9000);
+    if (openNow) celebrateMission('자유 선택 오픈!', '오늘의 세트 + 랜덤 10문제 완료! 이제 직접 골라 풀 수 있어요.', { voice: 'cheer', badges: bdg });
+    else celebrateMission('랜덤 10문제 완료!', '정답률 ' + Math.round(accuracy * 100) + '% · 오늘의 세트까지 마치면 자유 선택이 열려요!', { voice: 'cheer', badges: bdg });
+    if (rb > 0) flyCoins(null, 5);
   } else if (s.mode === 'boss' && s.bossCleared) {
     celebrateMission('보스 격파!', (s.bossTest ? '테스트 도전 성공! ' : '') + '8문제를 맞혀 보스를 무찔렀어요!', { voice: 'cheer', badges: (s.gain.boss > 0 ? ['+' + s.gain.boss + ' 코인'] : []).concat([s.correct + ' / ' + s.total + ' 정답']) });
     if (s.gain.boss > 0) flyCoins(null, 5);
@@ -5202,7 +5383,7 @@ function renderResult(res) {
   const s = session; const st = getStat();
   const isMonster = s.mode === 'monster';
   const isBoss = s.mode === 'boss';
-  const totalCoins = s.gain.set + s.gain.acc + s.gain.combo + s.gain.monster + s.gain.streak + s.gain.proof + (s.gain.boss || 0);
+  const totalCoins = s.gain.set + s.gain.acc + s.gain.combo + s.gain.monster + s.gain.streak + s.gain.proof + (s.gain.boss || 0) + (s.gain.rand || 0);
   const stageIdx = petStageIndex(st.xp);
   let title, sub, hero;
   if (isMonster) { title = '몬스터 격파!'; sub = '2연속 정답으로 약점을 이겼어요!'; hero = monsterSVG(s.items[0].s); }
@@ -5219,6 +5400,11 @@ function renderResult(res) {
     }
   }
   else if (s.mode === 'set') { title = res.withheld ? '세트는 끝냈어요!' : '세트 완료!'; sub = res.withheld ? '화면 이탈이 2회 이상이라 코인은 보류됐어요.' : '오늘의 세트를 뿌듯하게 마쳤어요!'; hero = petSVG(stageIdx, res.withheld ? 'oops' : 'wow'); }
+  else if (s.mode === 'rand') {
+    title = s.randJustDone ? '랜덤 10문제 완료!' : '랜덤 10문제 연습 완료!';
+    sub = s.randJustDone ? ((s.gain.rand || 0) > 0 ? '전 과목 랜덤 10문제를 마쳤어요! 보너스 +' + s.gain.rand + '코인을 받았어요.' : '전 과목 랜덤 10문제를 마쳤어요!') : '오늘 랜덤 보너스는 이미 받았어요. 연습으로 더 풀었어요!';
+    hero = petSVG(stageIdx, 'wow');
+  }
   else { title = '연습 완료!'; sub = '꾸준히 풀수록 실력이 쌓여요.'; hero = petSVG(stageIdx, 'happy'); }
   let pops = '';
   if (s.gain.set > 0) pops += '<span class="coin-pop">' + icon('coin') + '세트 기본 +' + s.gain.set + '</span>';
@@ -5226,6 +5412,7 @@ function renderResult(res) {
   if (s.gain.combo > 0) pops += '<span class="coin-pop">' + icon('flame') + '콤보 보너스 +' + s.gain.combo + '</span>';
   if (s.gain.monster > 0) pops += '<span class="coin-pop">' + icon('coin') + '격파 보너스 +' + s.gain.monster + '</span>';
   if (s.gain.boss > 0) pops += '<span class="coin-pop" id="bossRewardPop">' + icon('trophy') + '보스 격파 보너스 +' + s.gain.boss + '</span>';
+  if (s.gain.rand > 0) pops += '<span class="coin-pop" id="randBonusPop">' + icon('sparkle') + '랜덤 보너스 +' + s.gain.rand + '</span>';
   if (s.gain.streak > 0) pops += '<span class="coin-pop">' + icon('flame') + '출석 보너스 +' + s.gain.streak + '</span>';
   if (s.gain.proof > 0) pops += '<span class="coin-pop">' + icon('camera') + '손풀이 인증 +' + s.gain.proof + '</span>';
   if (!pops) pops = '<span class="pill">연습 모드 · 코인 보상 없음</span>';
@@ -6061,6 +6248,8 @@ function resetMonth(keep) {
     LS.keys('sq:q:').forEach(function (k) { LS.del(k); });
     LS.keys('sq:proof:').forEach(function (k) { LS.del(k); });
     LS.del('sq:proof_idx');
+    LS.keys('sq:rand_done:' + mk).forEach(function (k) { LS.del(k); });
+    LS.keys('sq:set_ids:' + mk).forEach(function (k) { LS.del(k); });
     saveStat(Object.assign({}, getStat(), { xp: 0, coins: 0, totalQ: 0, totalCorrect: 0, streak: 0, bestStreak: 0, lastStudyDate: '', bestCombo: 0, badges: [], shards: 0, recentCorrect: [], totalMonsters: 0 }));
     savePet({ name: getPet().name, dust: 0 });
   }
@@ -6346,6 +6535,8 @@ function doAction(act, el) {
   if (name === 'start-set') { startSet(); return; }
   if (name === 'set-band') { if (changeBand(arg)) renderTab(); return; }
   if (name === 'start-mix') { startMix(); return; }
+  if (name === 'rand-start') { startRandom(); return; }
+  if (name === 'free-pick') { openFreeChoice(); return; }
   if (name === 'pick-subject') { sel.subject = arg; sel.touched = true; renderSolve(); return; }
   if (name === 'pick-diff') { sel.diff = arg; sel.touched = true; renderSolve(); return; }
   if (name === 'pick-count') { sel.count = Number(arg) || 5; renderSolve(); return; }
@@ -6490,6 +6681,8 @@ if (new URLSearchParams(location.search).has('sh_test')) {
     getTab: function () { return tab; },
     bossOpenReason: bossOpenReason,
     isoWeekKey: isoWeekKey,
+    loopProgress: loopProgress,
+    getRandDone: getRandDone,
     bank: BANK, ECON: ECON,
     state: function () { return { stat: getStat(), month: getMonth(), daily: getDaily(), log: getLog(), cheat: getCheat(), settings: getSettings(), pet: getPet(), grade: getGrade(), bandOrder: bandDiffs() }; },
     storage: function (k) { return LS.get(k, null); },
