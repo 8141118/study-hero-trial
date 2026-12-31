@@ -1261,6 +1261,53 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { #solveFreeChoice.free-hl { animation: none; outline: 3px solid var(--key); } }
 
+/* ---------- 8-c) 오늘의 열공 — 문제풀기 탭 활동 진행 카드 (홈 · 몽글이 카드 아래 / 오늘의 세트 위) ---------- */
+.q-effort {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-color: #FBBF24;
+  background: linear-gradient(140deg, color-mix(in srgb, #F59E0B 16%, var(--card)) 0%, color-mix(in srgb, #8B5CF6 12%, var(--card)) 100%);
+  box-shadow: 0 4px 0 #B45309, 0 10px 22px rgba(245, 158, 11, .16);
+}
+.q-effort[data-state="empty"] {
+  background: var(--card);
+  border-color: var(--card-border);
+  box-shadow: 0 4px 0 var(--card-edge), 0 10px 22px rgba(49, 46, 129, .08);
+}
+.effort-btn {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; margin: 0;
+  background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; min-height: 44px;
+  transition: transform .08s ease-out;
+}
+.effort-btn:active { transform: scale(.985); }
+.q-effort .set-ico {
+  width: 46px; height: 46px; min-width: 46px; border-radius: 14px;
+  background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%);
+  color: #7C2D12; border: 2px solid #B45309;
+  box-shadow: 0 3px 0 #92400E, inset 0 2px 0 rgba(255, 255, 255, .55);
+}
+.q-effort[data-state="empty"] .set-ico {
+  background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+  color: #B45309; border-color: #FCD34D;
+  box-shadow: 0 3px 0 #F59E0B, inset 0 2px 0 rgba(255, 255, 255, .6);
+}
+.effort-btn .set-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.effort-btn .set-title { font-size: 14.5px; gap: 6px; }
+.effort-tag { font-weight: 900; color: var(--text); }
+.effort-tier {
+  display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 999px;
+  background: var(--fill-2); color: var(--quiet); font-size: 10.5px; font-weight: 900; letter-spacing: .01em;
+  white-space: nowrap;
+}
+.effort-tier.got { background: var(--amber-soft); color: var(--amber-ink); }
+.effort-tier.max { background: linear-gradient(180deg, #FEF08A 0%, #FBBF24 100%); color: #5A3600; border: 1px solid #B45309; }
+.effort-line { display: block; line-height: 1.4; }
+.effort-line b { color: var(--amber-ink); font-weight: 900; }
+.effort-gauge { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; margin-top: 2px; }
+.effort-gauge .effort-bar { display: block; width: 100%; height: 10px; }
+.effort-next { font-size: 11px; font-weight: 800; color: var(--quiet); }
+.effort-go { flex: 0 0 auto; color: var(--amber-ink); }
+
 /* ---------- 9) 오늘의 퀘스트 (블루 카드) ---------- */
 .q-daily .quest-row {
   background: #F3F7FF;
@@ -2025,6 +2072,28 @@ html { scroll-padding-top: calc(82px + env(safe-area-inset-top)); }
   .chance-remain { color: #A9B1C2; }
   .chance-remain b { color: #FCD34D; }
 }
+/* ---------- 8-d) 보너스 코인 홈 배너 · 부모 모드 보너스/커스텀 보상 UI ---------- */
+.bonus-card { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 18px; border: 2px solid #FBBF24; background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%); box-shadow: 0 4px 0 #B45309, 0 8px 16px rgba(180, 83, 9, .18); animation: cardIn .32s cubic-bezier(.2, .9, .3, 1); }
+.bonus-card .bnc-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(180deg, #FDE68A, #F59E0B); color: #7C2D12; border: 2px solid #B45309; box-shadow: 0 2px 0 #92400E, inset 0 1px 0 rgba(255, 255, 255, .5); flex: 0 0 auto; }
+.bonus-card .bnc-title { font-weight: 900; font-size: 14px; color: var(--text); }
+.bonus-card .bnc-sub { font-size: 12px; font-weight: 700; color: var(--quiet); margin-top: 2px; }
+.bonus-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bonus-chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid #FCD34D; background: var(--amber-soft); color: var(--amber-ink); font-size: 13.5px; font-weight: 900; }
+.bonus-chip.on { outline: 3px solid var(--key); outline-offset: 1px; }
+.bonus-chip:active { transform: scale(.96); }
+.bonus-log-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.bonus-log-row:last-child { border-bottom: 0; }
+.shop-ico.k-custom { background: linear-gradient(160deg, #A7F3D0, #059669); color: #FFFFFF; border-color: #065F46; box-shadow: 0 3px 0 #065F46, inset 0 2px 0 rgba(255, 255, 255, .45); }
+.shop-item.custom-item { border: 2px solid #6EE7B7; background: linear-gradient(140deg, color-mix(in srgb, #10B981 9%, var(--card)) 0%, var(--card) 70%); }
+.rc-custom-item .rc-head { flex-wrap: wrap; row-gap: 4px; }
+.rc-custom-meta { font-size: 11.5px; font-weight: 800; color: var(--quiet); margin-left: auto; }
+.rc-custom-del { flex: 0 0 auto; min-height: 34px; }
+@media (prefers-color-scheme: dark) {
+  .bonus-card { background: linear-gradient(180deg, #3B2A0C 0%, #2A1D08 100%); border-color: #B45309; box-shadow: 0 4px 0 #78350F, 0 8px 16px rgba(0, 0, 0, .35); }
+  .bonus-card .bnc-title { color: #FDE68A; }
+  .bonus-card .bnc-sub { color: #FCD34D; }
+  .shop-item.custom-item { background: linear-gradient(140deg, #0E3227 0%, var(--card) 70%); border-color: #059669; }
+}
 
 </style>
 </head>
@@ -2222,7 +2291,8 @@ const REWARD_DEFAULTS = {
     happy_chore: { name: '심부름 1회 면제권', cost: 150, on: true },
     happy_sleep: { name: '주말 늦잠 30분권', cost: 200, on: true }
   },
-  monthlyGoalWon: 50000
+  monthlyGoalWon: 50000,
+  custom: []
 };
 function defaultRewardsCfg() { return JSON.parse(JSON.stringify(REWARD_DEFAULTS)); }
 function rcName(v, fb) { const t = String(v == null ? '' : v).trim().replace(/\s+/g, ' ').slice(0, 24); return t || fb; }
@@ -2248,10 +2318,41 @@ function getRewardsCfg() {
     });
   }
   d.monthlyGoalWon = rcInt(s.monthlyGoalWon, 1000, 100000000, d.monthlyGoalWon);
+  d.custom = sanitizeCustomRewards(s.custom);
   return d;
 }
 function saveRewardsCfg(cfg) { LS.set('sq:rewards_cfg', cfg); return cfg; }
 function rewardsCfgIsCustom() { const v = LS.get('sq:rewards_cfg', null); return !!(v && typeof v === 'object'); }
+/* 우리 집 전용 보상(커스텀) — sq:rewards_cfg.custom 배열 (최대 10개 · 이름 1~24자 · 필요 코인 10~5000 · 한도 1~20) */
+const CUSTOM_REWARD_MAX = 10;
+function sanitizeCustomRewards(arr) {
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  arr.forEach(function (x) {
+    if (!x || typeof x !== 'object') return;
+    const id = String(x.id || '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 24);
+    if (!id || out.some(function (y) { return y.id === id; })) return;
+    const name = rcName(x.name, '');
+    if (!name) return;
+    out.push({ id: id, name: name, cost: rcInt(x.cost, 10, 5000, 100), period: x.period === 'week' ? 'week' : 'month', limit: rcInt(x.limit, 1, 20, 1) });
+  });
+  return out.slice(0, CUSTOM_REWARD_MAX);
+}
+function customRewardById(id) {
+  const arr = getRewardsCfg().custom || [];
+  for (let i = 0; i < arr.length; i++) { if (arr[i].id === id) return arr[i]; }
+  return null;
+}
+function customRewardUsed(cw) {
+  let n = 0; const wk = weekStartOf(today()); const mk = monthOf();
+  allRewards().forEach(function (r) {
+    if (!r || r.item !== cw.id || r.status === 'rejected') return;
+    const day = dateStr(new Date(r.createdAt || Date.now()));
+    if (cw.period === 'week') { if (weekStartOf(day) === wk) n++; }
+    else if (day.indexOf(mk) === 0) n++;
+  });
+  return n;
+}
 /* id별 실제 적용 보상 정의 — ITEMS/COUPONS 기본값에 부모 설정을 덮어쓴다 */
 function itemDef(id) {
   const cfg = getRewardsCfg();
@@ -2267,6 +2368,11 @@ function itemDef(id) {
   if (COUPONS[id]) {
     const c = cfg.coupons[id];
     return Object.assign({}, COUPONS[id], { name: c.name, cost: c.cost, on: c.on });
+  }
+  const cw = customRewardById(id);
+  if (cw) {
+    return { id: cw.id, name: cw.name, cost: cw.cost, kind: 'custom', value: 0, icon: 'star', period: cw.period, limit: cw.limit, custom: true, on: true,
+      note: (cw.period === 'week' ? '매주 ' : '매월 ') + cw.limit + '회 한도 · 우리 집 전용 보상' };
   }
   return null;
 }
@@ -3549,6 +3655,7 @@ function nextStreakInfo(streak) {
 
 /* ------------------------------ HOME ------------------------------ */
 function renderHome() {
+  const effortUp = consumeEffortMilestone();
   const st = getStat(), pet = getPet(), d = getDaily(), l = getLog(), lg = lvlInfo();
   const stageIdx = petStageIndex(st.xp), stage = PET_STAGES[stageIdx], nextStage = PET_STAGES[stageIdx + 1];
   const settings = getSettings();
@@ -3568,6 +3675,9 @@ function renderHome() {
   /* 🆘 엄마·아빠 찬스 응답 알림 카드 (확인 버튼으로 닫기) */
   const chanceReplyNow = unseenChanceReply();
   if (chanceReplyNow) html += chanceReplyCardHtml(chanceReplyNow);
+  /* 💰 부모님이 준 보너스 코인 배너 (확인 버튼으로 닫기) */
+  const bonusNow = unseenBonus();
+  if (bonusNow) html += bonusBannerHtml(bonusNow);
   /* hero pet card */
   html += '<section class="hero" aria-label="나의 학습 펫">' +
     '<div class="hero-pet" data-act="tap-pet" role="button" tabindex="0" aria-label="펫 쓰다듬기">' +
@@ -3588,6 +3698,9 @@ function renderHome() {
 
   /* 🆘 엄마·아빠 찬스 컴팩트 진입 버튼 */
   html += chanceEntryHtml();
+
+  /* 🔥 오늘의 열공 — 문제풀기 탭 활동 진행 카드 (몽글이 카드 아래 · 오늘의 세트 위) */
+  html += effortCardHtml();
 
   /* today's set */
   html += '<div class="section-title qh qh-green"><span>오늘의 세트</span><span class="muted tiny">' + prettyDate(today()) + '</span></div>';
@@ -3688,6 +3801,7 @@ function renderHome() {
   document.getElementById('app').innerHTML = html;
   placePromptLink('homePromptSlot');
   updateTopbar(true);
+  if (effortUp) showEffortMilestoneFx(effortUp);
 }
 
 function progRow(label, val, max, color) {
@@ -3893,6 +4007,96 @@ function openFreeChoice() {
     try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
     el.classList.remove('free-hl'); void el.offsetWidth; el.classList.add('free-hl');
   }, 90);
+}
+
+/* ---------- 홈: 오늘의 열공 — 문제풀기 탭 활동(자유 연습·암기 카드·랜덤) 집계 + 홈 진행 카드 + 홈 복귀 마일스톤 축하 ----------
+   저장: sq:effort:<YYYY-MM-DD> { date, freeQ, randQ, flash, claimed }
+   열공 점수(effortPts) = freeQ + randQ + Math.floor(flash / 3)  (문제 1개 = 1점, 암기 3장 = 1점)
+   마일스톤 5 / 15 / 30 — 코인은 지급하지 않고 XP(+20/+35/+50) · 칭호 · 연출만! */
+const EFFORT_MILESTONES = [
+  { pts: 5, title: '열공 루키', xp: 20 },
+  { pts: 15, title: '열공 파이터', xp: 35 },
+  { pts: 30, title: '열공 챔피언', xp: 50 }
+];
+function getEffort(date) {
+  date = date || today();
+  const raw = LS.get('sq:effort:' + date, null) || {};
+  const claimed = Array.isArray(raw.claimed) ? raw.claimed.map(function (n) { return Math.floor(Number(n) || 0); }).filter(function (n) { return n > 0; }) : [];
+  return {
+    date: date,
+    freeQ: Math.max(0, Math.floor(Number(raw.freeQ) || 0)),
+    randQ: Math.max(0, Math.floor(Number(raw.randQ) || 0)),
+    flash: Math.max(0, Math.floor(Number(raw.flash) || 0)),
+    claimed: claimed
+  };
+}
+function saveEffort(e, date) { date = date || (e && e.date) || today(); e.date = date; return LS.set('sq:effort:' + date, e); }
+function effortPts(e) { e = e || getEffort(); return e.freeQ + e.randQ + Math.floor(e.flash / 3); }
+function addEffort(kind, n) {
+  const e = getEffort(); const add = Math.max(1, Math.floor(Number(n) || 1));
+  if (kind === 'freeQ') e.freeQ += add;
+  else if (kind === 'randQ') e.randQ += add;
+  else if (kind === 'flash') e.flash += add;
+  else return e;
+  saveEffort(e);
+  return e;
+}
+function effortTierOf(pts) { let out = null; EFFORT_MILESTONES.forEach(function (m) { if (pts >= m.pts) out = m; }); return out; }
+function effortNextOf(pts) { for (let i = 0; i < EFFORT_MILESTONES.length; i++) { if (pts < EFFORT_MILESTONES[i].pts) return EFFORT_MILESTONES[i]; } return null; }
+function effortCardHtml() {
+  const e = getEffort(); const pts = effortPts(e);
+  const tier = effortTierOf(pts); const next = effortNextOf(pts);
+  const solvedN = e.freeQ + e.randQ;
+  const gauge = next ? Math.max(0, Math.min(100, Math.round(pts / next.pts * 100))) : 100;
+  let pill, body;
+  if (pts <= 0) {
+    pill = '<span class="effort-tier">열공 루키 5</span>';
+    body = '<span class="small muted effort-line">문제풀기 탭에서 추가 연습하면 몽글이가 응원해요! (0 / 5)</span>';
+  } else {
+    const tierLabel = (tier ? tier.title + ' ' + tier.pts : EFFORT_MILESTONES[0].title + ' ' + EFFORT_MILESTONES[0].pts);
+    pill = '<span class="effort-tier ' + (next ? 'got' : 'max') + '">' + tierLabel + '</span>';
+    body = '<span class="small muted effort-line">추가 연습 ' + solvedN + '문제 · 암기 ' + e.flash + '장 · <b>열공 ' + pts + '점</b></span>' +
+      '<span class="effort-gauge">' +
+        '<span class="bar amber effort-bar"><i style="width:' + gauge + '%"></i></span>' +
+        '<span class="effort-next">' + (next ? next.title + ' ' + next.pts + '까지 · ' + pts + ' / ' + next.pts : '열공 챔피언 달성! · ' + pts + ' / 30') + '</span>' +
+      '</span>';
+  }
+  return '<section class="card q-effort" id="effortCard" data-state="' + (pts > 0 ? 'active' : 'empty') + '" data-pts="' + pts + '" data-tier="' + (tier ? tier.pts : 'none') + '" aria-label="오늘의 열공">' +
+    '<button class="effort-btn" type="button" data-act="effort-go" aria-label="오늘의 열공 — 문제풀기 탭으로 이동">' +
+      '<span class="set-ico">' + icon('flame') + '</span>' +
+      '<span class="set-info">' +
+        '<span class="set-title"><span class="effort-tag">오늘의 열공</span>' + pill + '</span>' +
+        body +
+      '</span>' +
+      '<span class="effort-go" aria-hidden="true">' + icon('chev-r', 'ic-sm') + '</span>' +
+    '</button>' +
+  '</section>';
+}
+/* 홈 탭에 들어올 때 — 새로 돌파한 마일스톤(5/15/30)을 한 번만 소비: claimed 기록 + XP 지급 (코인 X) */
+function consumeEffortMilestone() {
+  const e = getEffort(); const pts = effortPts(e);
+  const reached = EFFORT_MILESTONES.filter(function (m) { return pts >= m.pts; });
+  const fresh = reached.filter(function (m) { return e.claimed.indexOf(m.pts) < 0; });
+  if (!fresh.length) return null;
+  const m = fresh[fresh.length - 1];
+  reached.forEach(function (x) { if (e.claimed.indexOf(x.pts) < 0) e.claimed.push(x.pts); });
+  e.claimed.sort(function (a, b) { return a - b; });
+  saveEffort(e);
+  addXp(m.xp); const lg = getLog(); lg.xp += m.xp; saveLog(lg);
+  return m;
+}
+/* 홈 복귀 축하 연출 — 몽글이 wow 표정 + 점프/반짝 + 말풍선 + 가벼운 별·컨페티 오버레이 */
+function showEffortMilestoneFx(m) {
+  if (!m) return;
+  const msg = '우와! 오늘 벌써 ' + m.pts + ' 열공 달성! 진짜 대단해!';
+  setPetMood('wow', 9000);
+  const wrap = document.getElementById('heroPetSvg');
+  if (wrap) { wrap.classList.remove('bounce', 'pet-spin'); void wrap.offsetWidth; wrap.classList.add('bounce'); }
+  try { fxBurstAtEl('#heroPetSvg', { count: 12, glyphs: ['★', '✦', '♥'], colors: ['#FDE047', '#FBBF24', '#F472B6', '#34D399'] }); } catch (err) {}
+  petCheer = msg;
+  const b = document.getElementById('petBubble'); if (b) b.textContent = msg;
+  setTimeout(function () { if (petCheer === msg) petCheer = null; }, 7500);
+  celebrateMission(m.title + ' 달성!', '오늘 벌써 ' + m.pts + ' 열공 달성! 진짜 대단해!', { variant: 'soft', voice: 'cheer', badges: ['+' + m.xp + ' XP', m.title] });
 }
 
 /* ------------------------------ SOLVE ------------------------------ */
@@ -4150,6 +4354,30 @@ function renderRewards() {
       (why ? '<div class="shop-why">' + icon('lock', 'ic-sm') + why + '</div>' : '') + '</div>' +
       '<button class="btn sm ' + (can ? 'primary' : '') + '" type="button" data-act="reward-request:' + id + '"' + (can ? '' : ' disabled') + '>부모님께 요청</button></div>';
   });
+  /* 우리 집 전용 보상 — 부모님이 직접 추가한 커스텀 보상 (sq:rewards_cfg.custom) */
+  const customRewards = getRewardsCfg().custom || [];
+  if (customRewards.length) {
+    html += '<div class="section-title"><span>우리 집 전용 보상</span><span class="muted tiny">부모님이 직접 추가 · 승인 후 지급</span></div>';
+    customRewards.forEach(function (cw) {
+      const it = itemDef(cw.id); if (!it) return;
+      shopOn++;
+      const used = customRewardUsed(cw);
+      const remaining = Math.max(0, cw.limit - used);
+      let can = st.coins >= it.cost && remaining > 0;
+      let why = '';
+      if (remaining <= 0) why = (cw.period === 'week' ? '이번 주 ' : '이번 달 ') + cw.limit + '회 한도를 모두 사용';
+      else if (st.coins < it.cost) why = '코인이 ' + fmtNum(it.cost - st.coins) + '개 부족해요';
+      if (st.coins < it.cost) can = false;
+      html += '<div class="shop-item custom-item" data-custom-reward="' + esc(cw.id) + '" data-kind="custom">' +
+        '<span class="shop-ico k-custom">' + icon('star') + '</span>' +
+        '<div class="grow"><div class="shop-name">' + esc(it.name) + ' <span class="pill emerald">직접 추가</span></div>' +
+        '<div class="shop-cost">' + icon('coin', 'ic-sm') + '<b>' + fmtNum(it.cost) + '코인</b> · ' + esc(it.note) + '</div>' +
+        '<div class="small muted mt6 custom-remain">' + (cw.period === 'week' ? '이번 주' : '이번 달') + ' 남은 횟수 <b>' + remaining + ' / ' + cw.limit + '회</b></div>' +
+        (why ? '<div class="shop-why">' + icon('lock', 'ic-sm') + why + '</div>' : '') + '</div>' +
+        '<button class="btn sm ' + (can ? 'primary' : '') + '" type="button" data-act="reward-request:' + esc(cw.id) + '"' + (can ? '' : ' disabled') + '>부모님께 요청</button>' +
+      '</div>';
+    });
+  }
   if (shopOn === 0) html += '<section class="card" id="shopAllOff"><div class="small muted">부모님이 보상 상점 항목을 모두 꺼 두었어요. ' + parentPath("용돈·보상 커스텀 설정") + '에서 다시 켤 수 있어요.</div>' + parentShortcutBtn() + '</section>';
 
   html += '<div class="section-title"><span>내 요청 내역</span><span class="muted tiny">' + rewards.length + '건</span></div>';
@@ -5059,6 +5287,8 @@ function grade(selectedIdx, isTimeout) {
   s.graded = true; s.timeout = !!isTimeout; s.selected = isTimeout ? null : selectedIdx;
   const correct = !isTimeout && selectedIdx === item.answerPos;
   s.lastCorrect = correct; s.total++;
+  /* 오늘의 열공 집계 — 자유 선택/연습(practice)은 freeQ · 랜덤 10문제(rand)는 randQ */
+  if (s.mode === 'practice') addEffort('freeQ', 1); else if (s.mode === 'rand') addEffort('randQ', 1);
 
   document.querySelectorAll('#opts .opt').forEach(function (b, i) {
     b.disabled = true; b.classList.remove('sel');
@@ -5581,6 +5811,18 @@ function requestReward(itemId) {
       '<div class="sheet-actions"><button class="btn" type="button" data-act="modal-close">취소</button><button class="btn primary" type="button" data-act="reward-confirm:' + itemId + '">요청 보내기</button></div>', { center: true });
     return;
   }
+  if (it.kind === 'custom') {
+    const cw = customRewardById(itemId);
+    if (!cw) { toast('지금은 없는 보상이에요.'); return; }
+    if (customRewardUsed(cw) >= cw.limit) { toast((cw.period === 'week' ? '이번 주 ' : '이번 달 ') + cw.name + ' ' + cw.limit + '회 한도를 모두 채웠어요.'); return; }
+    sfx('pop');
+    openModal('<div class="sheet-grip"></div><h3 class="sheet-title">' + esc(it.name) + ' 요청할까요?</h3>' +
+      '<div class="sheet-body"><b>' + fmtNum(it.cost) + '코인</b>이 차감되고 부모님께 요청이 가요.<br>' +
+      '부모님이 ' + parentPath("보상 승인") + '에서 승인하고 <b>지급 완료</b> 도장을 찍으면 끝나요. 반려되면 코인은 그대로 돌아와요.<br>' +
+      '<span class="muted">우리 집 전용 보상 · ' + (cw.period === 'week' ? '매주 ' : '매월 ') + cw.limit + '회까지 요청할 수 있어요.</span></div>' +
+      '<div class="sheet-actions"><button class="btn" type="button" data-act="modal-close">취소</button><button class="btn primary" type="button" data-act="reward-confirm:' + itemId + '">요청 보내기</button></div>', { center: true });
+    return;
+  }
   sfx('pop');
   openModal('<div class="sheet-grip"></div><h3 class="sheet-title">' + it.name + ' 요청할까요?</h3>' +
     '<div class="sheet-body"><b>' + fmtNum(it.cost) + '코인</b>이 차감되고 부모님께 지급 요청이 가요.<br>' +
@@ -5597,6 +5839,11 @@ function confirmReward(itemId) {
     if ((mo.weeklyPaid || 0) < 1) { toast('이번 달 주간 미션 1회 달성 후 신청할 수 있어요.'); return; }
     if (it.maxPerMonth <= 0) { toast('이번 달 ' + it.name + ' 신청 한도가 0회예요.'); return; }
     if (bs.remaining <= 0) { toast('이번 달 ' + it.name + ' ' + it.maxPerMonth + '회 한도를 모두 채웠어요.'); return; }
+  }
+  if (it.kind === 'custom') {
+    const cw = customRewardById(itemId);
+    if (!cw) { toast('지금은 없는 보상이에요.'); return; }
+    if (customRewardUsed(cw) >= cw.limit) { toast((cw.period === 'week' ? '이번 주 ' : '이번 달 ') + cw.name + ' ' + cw.limit + '회 한도를 모두 채웠어요.'); return; }
   }
   spendCoins(it.cost);
   const id = 'rw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -5777,6 +6024,7 @@ function flashMark(known) {
   const s = flashSession; if (!s || s.finished) return;
   const card = s.queue[s.idx];
   if (!card) return;
+  addEffort('flash', 1);
   if (known) s.known++;
   else { s.confused++; s.nextQueue.push(card); }
   s.idx++;
@@ -5932,6 +6180,30 @@ function rewardCfgHtml() {
         '<label class="rc-lbl">필요 코인<input class="field" id="rcCost_' + id + '" type="number" inputmode="numeric" min="1" max="99999" step="1" value="' + c.cost + '"></label>' +
       '</div></div>';
   });
+  const customs = cfg.custom || [];
+  h += '<div class="rc-subtitle" id="rcCustomHead">우리 집 전용 보상 <span class="tiny muted">(직접 추가 ' + customs.length + ' / ' + CUSTOM_REWARD_MAX + '개 · 직접 추가한 보상만 삭제할 수 있어요)</span></div>';
+  if (customs.length) {
+    h += '<div id="rcCustomList">';
+    customs.forEach(function (cw) {
+      h += '<div class="rc-item rc-custom-item" data-rc-custom="' + esc(cw.id) + '"><div class="rc-head"><b>' + esc(cw.name) + '</b>' +
+        '<span class="rc-custom-meta">' + fmtNum(cw.cost) + '코인 · ' + (cw.period === 'week' ? '매주' : '매월') + ' ' + cw.limit + '회</span>' +
+        '<button class="btn xs danger rc-custom-del" type="button" data-act="rc-custom-del:' + esc(cw.id) + '" aria-label="' + esc(cw.name) + ' 삭제">' + icon('trash', 'ic-sm') + ' 삭제</button></div></div>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="tiny muted" id="rcCustomEmpty" style="margin:2px 0 8px">아직 직접 추가한 보상이 없어요. 아래에서 이름·코인·한도를 정해 추가해 보세요.</div>';
+  }
+  h += '<div class="rc-item rc-custom-form" id="rcCustomForm">' +
+    '<div class="rc-head"><b>' + icon('plus', 'ic-sm') + ' 새 보상 직접 추가</b></div>' +
+    '<div class="rc-grid">' +
+      '<label class="rc-lbl rc-full">보상 이름 (1~24자)<input class="field" id="rcCustomName" type="text" maxlength="24" placeholder="예: 치킨 먹기" autocomplete="off"></label>' +
+      '<label class="rc-lbl">필요 코인 (10~5000)<input class="field" id="rcCustomCost" type="number" inputmode="numeric" min="10" max="5000" step="10" value="100"></label>' +
+      '<label class="rc-lbl">한도 주기<select class="field" id="rcCustomPeriod"><option value="month">매월</option><option value="week">매주</option></select></label>' +
+      '<label class="rc-lbl">한도 횟수 (1~20)<input class="field" id="rcCustomLimit" type="number" inputmode="numeric" min="1" max="20" step="1" value="1"></label>' +
+    '</div>' +
+    '<button class="btn sm primary block mt10" type="button" data-act="rc-custom-add">' + icon('plus', 'ic-sm') + ' 새 보상 직접 추가</button>' +
+    '<div class="tiny muted mt6">아이 보상 탭의 <b>우리 집 전용 보상</b>에 바로 카드로 보여요. 부모님 승인 → 지급 완료 도장으로 마무리해요.</div>' +
+  '</div>';
   h += '<div class="rc-item" data-rc="monthly"><div class="rc-head"><b>월 목표 용돈 기준</b></div>' +
     '<div class="rc-grid"><label class="rc-lbl rc-full">월 목표(원) · 현황판 월간 게이지 연동<input class="field" id="rcMonthlyGoal" type="number" inputmode="numeric" min="1000" max="100000000" step="1000" value="' + cfg.monthlyGoalWon + '"></label></div>' +
     '<div class="tiny muted mt6">보상 탭·현황판의 "이번 달 번 돈" 게이지가 이 금액을 기준으로 채워져요.</div></div>';
@@ -5940,7 +6212,7 @@ function rewardCfgHtml() {
     '<div class="rc-state' + (custom ? ' custom' : '') + '" id="rcState">' + (custom ? '지금 적용: 부모님 설정 (저장됨)' : '지금 적용: 기본값 (아직 저장 안 함)') + '</div>';
   return h;
 }
-function saveRewardCfgFromForm() {
+function collectRewardCfgFromForm() {
   const g = function (id) { const el = document.getElementById(id); return el ? el.value : ''; };
   const ck = function (id) { const el = document.getElementById(id); return el ? !!el.checked : true; };
   const cfg = defaultRewardsCfg();
@@ -5957,14 +6229,48 @@ function saveRewardCfgFromForm() {
     cfg.coupons[id].on = ck('rcOn_' + id);
   });
   cfg.monthlyGoalWon = rcInt(g('rcMonthlyGoal'), 1000, 100000000, REWARD_DEFAULTS.monthlyGoalWon);
+  cfg.custom = (getRewardsCfg().custom || []).slice();
+  return cfg;
+}
+function saveRewardCfgFromForm() {
+  const cfg = collectRewardCfgFromForm();
   saveRewardsCfg(cfg);
   sfx('correct'); vibrate(20);
   toast('용돈·보상 설정을 저장했어요! 보상 탭·홈·승인 목록에 바로 반영돼요.', 2600);
   renderParent(); renderTab(); updateTopbar(true);
 }
+/* 우리 집 전용 보상(커스텀) — 부모님이 직접 추가/삭제 */
+function addCustomReward() {
+  const v = function (id) { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+  const name = rcName(v('rcCustomName'), '');
+  if (!name) { toast('보상 이름을 1~24자로 적어 주세요.'); return; }
+  const costRaw = v('rcCustomCost'); const costN = Math.round(Number(costRaw));
+  if (!costRaw || !isFinite(costN) || costN < 10 || costN > 5000) { toast('필요 코인은 10~5000 사이로 정해 주세요.'); return; }
+  const limRaw = v('rcCustomLimit'); const limitN = Math.round(Number(limRaw));
+  if (!limRaw || !isFinite(limitN) || limitN < 1 || limitN > 20) { toast('한도 횟수는 1~20 사이로 정해 주세요.'); return; }
+  const period = v('rcCustomPeriod') === 'week' ? 'week' : 'month';
+  const cfg = collectRewardCfgFromForm();
+  if ((cfg.custom || []).length >= CUSTOM_REWARD_MAX) { toast('직접 추가 보상은 최대 ' + CUSTOM_REWARD_MAX + '개까지 만들 수 있어요.'); return; }
+  const cid = 'cw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+  cfg.custom = (cfg.custom || []).concat([{ id: cid, name: name, cost: costN, period: period, limit: limitN }]);
+  saveRewardsCfg(cfg);
+  sfx('correct'); vibrate(20);
+  toast('새 보상 「' + name + '」을(를) 추가했어요! 아이 보상 탭에 바로 보여요.', 2600);
+  renderParent(); renderTab(); updateTopbar(true);
+}
+function deleteCustomReward(id) {
+  const cfg = collectRewardCfgFromForm();
+  const before = (cfg.custom || []).length;
+  cfg.custom = (cfg.custom || []).filter(function (x) { return x.id !== id; });
+  if (cfg.custom.length === before) return;
+  saveRewardsCfg(cfg);
+  sfx('tick');
+  toast('직접 추가한 보상을 삭제했어요.');
+  renderParent(); renderTab(); updateTopbar(true);
+}
 function openRewardCfgReset() {
   openModal('<div class="sheet-grip"></div><h3 class="sheet-title">보상 설정을 기본값으로 복원할까요?</h3>' +
-    '<div class="sheet-body">용돈·배민·행복 쿠폰의 이름·금액·필요 코인·월 횟수와 월 목표가 모두 <b>처음 기본값</b>으로 돌아가요.</div>' +
+    '<div class="sheet-body">용돈·배민·행복 쿠폰의 이름·금액·필요 코인·월 횟수와 월 목표, 직접 추가한 우리 집 전용 보상까지 모두 <b>처음 기본값</b>으로 돌아가요.</div>' +
     '<div class="sheet-actions"><button class="btn" type="button" data-act="modal-close">취소</button><button class="btn danger" type="button" data-act="rc-reset-confirm">기본값으로 복원</button></div>', { center: true });
 }
 function resetRewardCfg() {
@@ -6033,6 +6339,27 @@ function renderParent() {
       '</div>';
   });
   html += '</section>';
+
+  /* 2-2. 보너스 코인 직접 주기 (sq:bonus_log) */
+  const bonusLog = getBonusLog();
+  html += '<section class="parent-card" id="parentBonusCard"><div class="p-title">' + icon('coin') + ' 보너스 코인 직접 주기</div>' +
+    '<div class="p-desc">공부 외에도 칭찬할 일이 있으면 부모님이 코인을 <b>바로</b> 줄 수 있어요. 주면 즉시 아이 코인에 들어가고, 아이 홈에 <b>“부모님이 보너스 +N코인을 주셨어요!”</b> 배너가 떠요. (1~500코인)</div>' +
+    '<div class="bonus-chips" id="bonusChips">' +
+      [10, 25, 50, 100].map(function (n) { return '<button class="bonus-chip" type="button" data-act="bonus-chip:' + n + '">+' + n + '</button>'; }).join('') +
+    '</div>' +
+    '<div class="inline-form">' +
+      '<input class="field" id="bonusAmount" type="number" inputmode="numeric" min="1" max="500" step="1" value="10" aria-label="보너스 코인 (1~500)" style="width:96px;min-width:96px">' +
+      '<select class="field grow" id="bonusReason" aria-label="보너스 사유">' + BONUS_REASONS.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('') + '</select>' +
+    '</div>' +
+    '<button class="btn sm primary block mt10" type="button" data-act="bonus-give">' + icon('coin', 'ic-sm') + ' 보너스 코인 주기</button>' +
+    (bonusLog.length
+      ? '<div class="divider"></div><div class="small b muted" id="bonusHistoryHead">최근 보너스 이력 (최근 5건)</div>' +
+        bonusLog.slice(0, 5).map(function (b) {
+          const dt = new Date(b.at || Date.now());
+          return '<div class="bonus-log-row" data-bonus-log="' + esc(b.id) + '"><span class="req-ico">' + icon('coin') + '</span><div class="grow"><div class="q-title">+' + fmtNum(b.amount) + '코인</div><div class="q-sub">' + (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + ' · ' + esc(b.reason || '보너스') + '</div></div>' + (b.seen ? '' : '<span class="pill amber">아직 안 봄</span>') + '</div>';
+        }).join('')
+      : '<div class="small muted mt10" id="bonusEmpty">아직 보너스 코인을 준 적이 없어요.</div>') +
+  '</section>';
 
   /* 3. 칭찬 한마디 */
   html += '<section class="parent-card"><div class="p-title">' + icon('heart') + ' 칭찬 한마디</div>' +
@@ -6250,6 +6577,7 @@ function resetMonth(keep) {
     LS.del('sq:proof_idx');
     LS.keys('sq:rand_done:' + mk).forEach(function (k) { LS.del(k); });
     LS.keys('sq:set_ids:' + mk).forEach(function (k) { LS.del(k); });
+    LS.keys('sq:effort:' + mk).forEach(function (k) { LS.del(k); });
     saveStat(Object.assign({}, getStat(), { xp: 0, coins: 0, totalQ: 0, totalCorrect: 0, streak: 0, bestStreak: 0, lastStudyDate: '', bestCombo: 0, badges: [], shards: 0, recentCorrect: [], totalMonsters: 0 }));
     savePet({ name: getPet().name, dust: 0 });
   }
@@ -6433,6 +6761,67 @@ function chanceParentHtml() {
   return h;
 }
 
+/* =====================================================================
+   보너스 코인 직접 주기 (부모 모드) — sq:bonus_log (최근 이력 · 아이 홈 배너)
+   ===================================================================== */
+const BONUS_REASONS = ['오늘도 열심히 했어요', '칭찬할 일이 있었어요', '숙제·공부를 도와줬어요', '집안일을 도와줬어요', '동생을 잘 돌봐줬어요', '기타'];
+function getBonusLog() {
+  const raw = LS.get('sq:bonus_log', null);
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.forEach(function (x) {
+    if (!x || typeof x !== 'object') return;
+    const amount = Math.floor(Number(x.amount) || 0);
+    if (!(amount > 0)) return;
+    out.push({ id: String(x.id || ''), amount: amount, reason: String(x.reason || '').slice(0, 40), at: Number(x.at) || 0, seen: !!x.seen });
+  });
+  return out.slice(0, 30);
+}
+function saveBonusLog(list) { return LS.set('sq:bonus_log', (list || []).slice(0, 30)); }
+function unseenBonus() { const l = getBonusLog(); for (let i = 0; i < l.length; i++) { if (!l[i].seen) return l[i]; } return null; }
+function bonusBannerHtml(b) {
+  const dt = new Date(b.at || Date.now());
+  return '<section class="bonus-card" id="bonusBanner" data-bonus-id="' + esc(b.id) + '" data-amount="' + b.amount + '">' +
+    '<span class="bnc-ico">' + icon('coin') + '</span>' +
+    '<div class="grow">' +
+      '<div class="bnc-title">부모님이 보너스 +' + fmtNum(b.amount) + '코인을 주셨어요!</div>' +
+      '<div class="bnc-sub">' + esc(b.reason || '보너스') + ' · ' + (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + '</div>' +
+    '</div>' +
+    '<button class="btn xs primary" type="button" data-act="bonus-ack:' + esc(b.id) + '">확인</button>' +
+  '</section>';
+}
+function pickBonusChip(n) {
+  const el = document.getElementById('bonusAmount');
+  if (el) el.value = String(n);
+  sfx('tick'); vibrate(12);
+  const chips = document.querySelectorAll('#bonusChips .bonus-chip');
+  [].forEach.call(chips, function (c) { c.classList.toggle('on', c.getAttribute('data-act') === 'bonus-chip:' + n); });
+}
+function giveBonusCoins() {
+  const amtEl = document.getElementById('bonusAmount');
+  const raw = amtEl ? String(amtEl.value || '').trim() : '';
+  const amount = Math.round(Number(raw));
+  if (!raw || !isFinite(amount) || amount < 1 || amount > 500) { toast('보너스 코인은 1~500 사이로 정해 주세요.'); return; }
+  const rEl = document.getElementById('bonusReason');
+  const reason = (rEl && rEl.value ? String(rEl.value) : BONUS_REASONS[0]).slice(0, 40);
+  grantCoins(amount);
+  const lg = getLog(); lg.coins += amount; saveLog(lg);
+  const log = getBonusLog();
+  log.unshift({ id: 'bn' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), amount: amount, reason: reason, at: Date.now(), seen: false });
+  saveBonusLog(log);
+  sfx('coin'); vibrate(25);
+  toast('아이에게 보너스 +' + fmtNum(amount) + '코인을 줬어요! 아이 홈에 배너가 떠요.', 2600);
+  checkBadges(); renderParent(); renderTab(); updateTopbar(true);
+}
+function ackBonus(id) {
+  const log = getBonusLog(); let changed = false;
+  log.forEach(function (b) { if (b.id === id && !b.seen) { b.seen = true; changed = true; } });
+  if (!changed) return;
+  saveBonusLog(log);
+  sfx('tick');
+  renderTab();
+}
+
 /* ---------------- pet ---------------- */
 function feedPet() {
   const pet = getPet();
@@ -6537,6 +6926,7 @@ function doAction(act, el) {
   if (name === 'start-mix') { startMix(); return; }
   if (name === 'rand-start') { startRandom(); return; }
   if (name === 'free-pick') { openFreeChoice(); return; }
+  if (name === 'effort-go') { sfx('tick'); setTab('solve'); return; }
   if (name === 'pick-subject') { sel.subject = arg; sel.touched = true; renderSolve(); return; }
   if (name === 'pick-diff') { sel.diff = arg; sel.touched = true; renderSolve(); return; }
   if (name === 'pick-count') { sel.count = Number(arg) || 5; renderSolve(); return; }
@@ -6574,6 +6964,11 @@ function doAction(act, el) {
   if (name === 'rc-save') { saveRewardCfgFromForm(); return; }
   if (name === 'rc-reset') { openRewardCfgReset(); return; }
   if (name === 'rc-reset-confirm') { resetRewardCfg(); return; }
+  if (name === 'rc-custom-add') { addCustomReward(); return; }
+  if (name === 'rc-custom-del') { deleteCustomReward(arg); return; }
+  if (name === 'bonus-chip') { pickBonusChip(Number(arg) || 10); return; }
+  if (name === 'bonus-give') { giveBonusCoins(); return; }
+  if (name === 'bonus-ack') { ackBonus(arg); return; }
   if (name === 'keep-toggle') { keepToggle(); return; }
   if (name === 'reset-month-open') { resetMonthOpen(); return; }
   if (name === 'reset-month-confirm') { resetMonth(arg === '1'); return; }
@@ -6683,6 +7078,12 @@ if (new URLSearchParams(location.search).has('sh_test')) {
     isoWeekKey: isoWeekKey,
     loopProgress: loopProgress,
     getRandDone: getRandDone,
+    getEffort: getEffort,
+    effortPts: effortPts,
+    getBonusLog: getBonusLog,
+    unseenBonus: unseenBonus,
+    customRewardById: customRewardById,
+    customRewardUsed: customRewardUsed,
     bank: BANK, ECON: ECON,
     state: function () { return { stat: getStat(), month: getMonth(), daily: getDaily(), log: getLog(), cheat: getCheat(), settings: getSettings(), pet: getPet(), grade: getGrade(), bandOrder: bandDiffs() }; },
     storage: function (k) { return LS.get(k, null); },
