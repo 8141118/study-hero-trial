@@ -693,6 +693,10 @@ input[type="date"].field { color-scheme: light dark; }
 .flash-tag { font-size: 11px; font-weight: 800; color: var(--quiet); background: var(--fill); padding: 3px 9px; border-radius: 999px; }
 .flash-term { font-family: Jua, Pretendard, sans-serif; font-size: 27px; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
 .flash-answer { font-size: 21px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.flash-term.t-long { font-size: 22px; }
+.flash-term.t-xlong { font-size: 18.5px; line-height: 1.32; }
+.flash-answer.a-long { font-size: 17px; }
+.flash-detail { font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
 .flash-tap-hint { font-size: 12px; color: var(--faint); font-weight: 700; }
 .flash-round-note { text-align: center; line-height: 1.45; padding: 0 6px; }
 .flash-foot .btn { min-height: 52px; font-size: 16px; }
@@ -2213,12 +2217,15 @@ function itemDef(id) {
 /* 상점 아이템 — 연속 출석 방어권 */
 const SHIELD_ITEM = { id: 'shield', name: '연속 출석 방어권', cost: 150, kind: 'shield', value: 0, icon: 'shield', note: '주 1회 구매 · 최대 1장 보유' };
 
-/* 1분 암기 플래시카드 — 영어 핵심 숙어 · 과학 원소/이온식 · 국어 사자성어 (자체 검수 40장) */
+/* 1분 암기 플래시카드 — 영어 영단어·숙어 116 · 과학 원소·개념 50 · 국어 사자성어·맞춤법 46 · 역사 핵심 36 · 사회·경제 핵심 36 = 284장 (자체 검수) */
 const FLASH_DECKS = [
-  { id: 'eng', name: '영어 핵심 숙어', icon: 'chat',  color: '#6D4AE0' },
-  { id: 'sci', name: '과학 원소·이온식', icon: 'flask', color: '#D97706' },
-  { id: 'kor', name: '국어 사자성어', icon: 'book',  color: '#2563EB' }
+  { id: 'eng', name: '영어 영단어·숙어', icon: 'chat', color: '#6D4AE0', ansTag: '뜻' },
+  { id: 'sci', name: '과학 원소·개념', icon: 'flask', color: '#D97706', ansTag: '정답' },
+  { id: 'kor', name: '국어 사자성어·맞춤법', icon: 'book', color: '#2563EB', ansTag: '정답' },
+  { id: 'his', name: '역사 핵심', icon: 'clock', color: '#DB2777', ansTag: '정답' },
+  { id: 'soc', name: '사회·경제 핵심', icon: 'globe', color: '#0E9F6E', ansTag: '정답' }
 ];
+const FLASH_SESSION_SIZE = 12;
 const FLASH_CARDS = [
   { id: 'fe01', deck: 'eng', front: 'give up', back: '포기하다' },
   { id: 'fe02', deck: 'eng', front: 'look after', back: '~을 돌보다, 보살피다' },
@@ -2259,7 +2266,256 @@ const FLASH_CARDS = [
   { id: 'fk10', deck: 'kor', front: '백절불굴 (百折不屈)', back: '백 번 꺾여도 굽히지 않음' },
   { id: 'fk11', deck: 'kor', front: '초지일관 (初志一貫)', back: '처음 품은 뜻을 끝까지 밀고 나감' },
   { id: 'fk12', deck: 'kor', front: '일거양득 (一擧兩得)', back: '한 가지 일로 두 가지 이득' },
-  { id: 'fk13', deck: 'kor', front: '청천벽력 (靑天霹靂)', back: '맑은 하늘의 벼락 · 갑작스러운 변고' }
+  { id: 'fk13', deck: 'kor', front: '청천벽력 (靑天霹靂)', back: '맑은 하늘의 벼락 · 갑작스러운 변고' },
+  /* ---- 추가: 영어 영단어 85 · 숙어 18 (qa-englishhero 자체 검수 데이터) ---- */
+  { id: 'ew01', deck: 'eng', front: 'always', back: '항상, 늘' },
+  { id: 'ew02', deck: 'eng', front: 'borrow', back: '빌리다' },
+  { id: 'ew03', deck: 'eng', front: 'careful', back: '조심하는' },
+  { id: 'ew04', deck: 'eng', front: 'decide', back: '결정하다' },
+  { id: 'ew05', deck: 'eng', front: 'different', back: '다른' },
+  { id: 'ew06', deck: 'eng', front: 'enjoy', back: '즐기다' },
+  { id: 'ew07', deck: 'eng', front: 'famous', back: '유명한' },
+  { id: 'ew08', deck: 'eng', front: 'finish', back: '끝내다' },
+  { id: 'ew09', deck: 'eng', front: 'healthy', back: '건강한' },
+  { id: 'ew10', deck: 'eng', front: 'hungry', back: '배고픈' },
+  { id: 'ew11', deck: 'eng', front: 'important', back: '중요한' },
+  { id: 'ew12', deck: 'eng', front: 'invite', back: '초대하다' },
+  { id: 'ew13', deck: 'eng', front: 'language', back: '언어' },
+  { id: 'ew14', deck: 'eng', front: 'listen', back: '듣다' },
+  { id: 'ew15', deck: 'eng', front: 'message', back: '메시지' },
+  { id: 'ew16', deck: 'eng', front: 'neighbor', back: '이웃' },
+  { id: 'ew17', deck: 'eng', front: 'practice', back: '연습' },
+  { id: 'ew18', deck: 'eng', front: 'prepare', back: '준비하다' },
+  { id: 'ew19', deck: 'eng', front: 'problem', back: '문제' },
+  { id: 'ew20', deck: 'eng', front: 'remember', back: '기억하다' },
+  { id: 'ew21', deck: 'eng', front: 'sometimes', back: '가끔' },
+  { id: 'ew22', deck: 'eng', front: 'special', back: '특별한' },
+  { id: 'ew23', deck: 'eng', front: 'story', back: '이야기' },
+  { id: 'ew24', deck: 'eng', front: 'together', back: '함께' },
+  { id: 'ew25', deck: 'eng', front: 'travel', back: '여행하다' },
+  { id: 'ew26', deck: 'eng', front: 'usually', back: '보통' },
+  { id: 'ew27', deck: 'eng', front: 'volunteer', back: '자원봉사자' },
+  { id: 'ew28', deck: 'eng', front: 'weather', back: '날씨' },
+  { id: 'ew29', deck: 'eng', front: 'worry', back: '걱정하다' },
+  { id: 'ew30', deck: 'eng', front: 'hobby', back: '취미' },
+  { id: 'ew31', deck: 'eng', front: 'achieve', back: '성취하다' },
+  { id: 'ew32', deck: 'eng', front: 'advice', back: '조언' },
+  { id: 'ew33', deck: 'eng', front: 'afford', back: '여유가 있다' },
+  { id: 'ew34', deck: 'eng', front: 'ancient', back: '고대의' },
+  { id: 'ew35', deck: 'eng', front: 'avoid', back: '피하다' },
+  { id: 'ew36', deck: 'eng', front: 'compare', back: '비교하다' },
+  { id: 'ew37', deck: 'eng', front: 'confident', back: '자신감 있는' },
+  { id: 'ew38', deck: 'eng', front: 'consider', back: '고려하다' },
+  { id: 'ew39', deck: 'eng', front: 'creative', back: '창의적인' },
+  { id: 'ew40', deck: 'eng', front: 'describe', back: '묘사하다' },
+  { id: 'ew41', deck: 'eng', front: 'experience', back: '경험' },
+  { id: 'ew42', deck: 'eng', front: 'environment', back: '환경' },
+  { id: 'ew43', deck: 'eng', front: 'explore', back: '탐험하다' },
+  { id: 'ew44', deck: 'eng', front: 'honest', back: '정직한' },
+  { id: 'ew45', deck: 'eng', front: 'improve', back: '향상시키다' },
+  { id: 'ew46', deck: 'eng', front: 'influence', back: '영향' },
+  { id: 'ew47', deck: 'eng', front: 'opinion', back: '의견' },
+  { id: 'ew48', deck: 'eng', front: 'opportunity', back: '기회' },
+  { id: 'ew49', deck: 'eng', front: 'patient', back: '참을성 있는' },
+  { id: 'ew50', deck: 'eng', front: 'popular', back: '인기 있는' },
+  { id: 'ew51', deck: 'eng', front: 'protect', back: '보호하다' },
+  { id: 'ew52', deck: 'eng', front: 'realize', back: '깨닫다' },
+  { id: 'ew53', deck: 'eng', front: 'responsible', back: '책임감 있는' },
+  { id: 'ew54', deck: 'eng', front: 'serious', back: '심각한' },
+  { id: 'ew55', deck: 'eng', front: 'society', back: '사회' },
+  { id: 'ew56', deck: 'eng', front: 'succeed', back: '성공하다' },
+  { id: 'ew57', deck: 'eng', front: 'suggest', back: '제안하다' },
+  { id: 'ew58', deck: 'eng', front: 'tradition', back: '전통' },
+  { id: 'ew59', deck: 'eng', front: 'valuable', back: '가치 있는' },
+  { id: 'ew60', deck: 'eng', front: 'wonder', back: '궁금해하다' },
+  { id: 'ew61', deck: 'eng', front: 'accomplish', back: '이루다' },
+  { id: 'ew62', deck: 'eng', front: 'communicate', back: '의사소통하다' },
+  { id: 'ew63', deck: 'eng', front: 'concentrate', back: '집중하다' },
+  { id: 'ew64', deck: 'eng', front: 'curious', back: '호기심 많은' },
+  { id: 'ew65', deck: 'eng', front: 'determine', back: '결심하다' },
+  { id: 'ew66', deck: 'eng', front: 'essential', back: '필수적인' },
+  { id: 'ew67', deck: 'eng', front: 'gradually', back: '점차적으로' },
+  { id: 'ew68', deck: 'eng', front: 'independence', back: '독립' },
+  { id: 'ew69', deck: 'eng', front: 'maintain', back: '유지하다' },
+  { id: 'ew70', deck: 'eng', front: 'obvious', back: '분명한' },
+  { id: 'ew71', deck: 'eng', front: 'participate', back: '참여하다' },
+  { id: 'ew72', deck: 'eng', front: 'persuade', back: '설득하다' },
+  { id: 'ew73', deck: 'eng', front: 'reduce', back: '줄이다' },
+  { id: 'ew74', deck: 'eng', front: 'remarkable', back: '놀라운' },
+  { id: 'ew75', deck: 'eng', front: 'represent', back: '대표하다' },
+  { id: 'ew76', deck: 'eng', front: 'challenge', back: '도전' },
+  { id: 'ew77', deck: 'eng', front: 'contribute', back: '기여하다' },
+  { id: 'ew78', deck: 'eng', front: 'efficient', back: '효율적인' },
+  { id: 'ew79', deck: 'eng', front: 'encourage', back: '격려하다' },
+  { id: 'ew80', deck: 'eng', front: 'generous', back: '관대한' },
+  { id: 'ew81', deck: 'eng', front: 'overcome', back: '극복하다' },
+  { id: 'ew82', deck: 'eng', front: 'significant', back: '중요한' },
+  { id: 'ew83', deck: 'eng', front: 'strategy', back: '전략' },
+  { id: 'ew84', deck: 'eng', front: 'appreciate', back: '감사하다' },
+  { id: 'ew90', deck: 'eng', front: 'come up with', back: '생각해 내다' },
+  { id: 'ei05', deck: 'eng', front: 'used to', back: '~하곤 했다' },
+  { id: 'ei07', deck: 'eng', front: 'be afraid of', back: '~을 두려워하다' },
+  { id: 'ei08', deck: 'eng', front: 'depend on', back: '~에 달려 있다, ~을 믿다' },
+  { id: 'ei09', deck: 'eng', front: 'in charge of', back: '~을 맡아, 책임지고' },
+  { id: 'ei10', deck: 'eng', front: 'on time', back: '제시간에' },
+  { id: 'ei11', deck: 'eng', front: 'as soon as', back: '~하자마자' },
+  { id: 'ei12', deck: 'eng', front: 'instead of', back: '~ 대신에' },
+  { id: 'ei13', deck: 'eng', front: 'according to', back: '~에 따르면' },
+  { id: 'ei15', deck: 'eng', front: 'because of', back: '~ 때문에' },
+  { id: 'ei16', deck: 'eng', front: 'look up to', back: '존경하다' },
+  { id: 'ei17', deck: 'eng', front: 'get used to', back: '~에 익숙해지다' },
+  { id: 'ei18', deck: 'eng', front: 'take place', back: '열리다, 일어나다' },
+  { id: 'ei19', deck: 'eng', front: 'find out', back: '알아내다, 발견하다' },
+  { id: 'ei20', deck: 'eng', front: 'keep in touch', back: '연락을 유지하다' },
+  { id: 'ei21', deck: 'eng', front: 'make friends with', back: '~와 친구가 되다' },
+  { id: 'ei22', deck: 'eng', front: 'at least', back: '적어도' },
+  { id: 'ei23', deck: 'eng', front: 'by heart', back: '외워서, 암기하여' },
+  { id: 'ei24', deck: 'eng', front: 'for example', back: '예를 들어' },
+  /* ---- 추가: 과학 핵심 개념 36장 (qa-amgicut 자체 검수 데이터) ---- */
+  { id: 'e1-sci-01', deck: 'sci', front: '철로 된 물체를 끌어당기는 물체는 무엇일까요?', back: '자석', detail: '자석은 철, 니켈 같은 금속을 끌어당겨요. 자석의 같은 극끼리는 밀어내요.' },
+  { id: 'e1-sci-02', deck: 'sci', front: '식물이 양분을 만들어 잘 자라려면 물과 함께 꼭 필요한 것은?', back: '햇빛', detail: '식물은 햇빛을 받아 스스로 양분을 만들어요. 그래서 창가의 식물이 잘 자라요.' },
+  { id: 'e1-sci-03', deck: 'sci', front: '빛이 물체에 가려 생기는 어두운 부분은 무엇일까요?', back: '그림자', detail: '빛이 물체를 지나가지 못할 때 물체 뒤에 어두운 그림자가 생겨요.' },
+  { id: 'e1-sci-04', deck: 'sci', front: '낮에 하늘에서 환하게 빛나는 것을 무엇이라고 할까요?', back: '태양', detail: '태양은 스스로 빛을 내는 별이에요. 지구보다 약 109배 커요.' },
+  { id: 'e1-sci-05', deck: 'sci', front: '물체를 손에 들었을 때 느껴지는 무거운 정도를 무엇이라고 할까요?', back: '무게', detail: '무게는 물체를 손으로 들었을 때 느껴지는 무거운 정도예요.' },
+  { id: 'e1-sci-06', deck: 'sci', front: '개구리가 올챙이로 자라다가 다 자라면 땅 위로 올라오기 전에 사는 곳은?', back: '연못', detail: '개구리는 연못에서 알로 태어나 올챙이로 자란 뒤 다리를 내고 개구리가 돼요.' },
+  { id: 'e2-sci-01', deck: 'sci', front: '물이 꽁꽁 얼면 어떤 상태가 될까요?', back: '고체', detail: '물이 얼면 고체인 얼음이 돼요. 고체는 모양과 크기가 변하지 않아요.' },
+  { id: 'e2-sci-02', deck: 'sci', front: '물이 수증기로 바뀌어 날아가는 현상을 무엇이라고 할까요?', back: '증발', detail: '물이 수증기로 바뀌어 공기 중으로 날아가는 것을 증발이라고 해요.' },
+  { id: 'e2-sci-03', deck: 'sci', front: '배추흰나비가 애벌레에서 어른 나비가 되기 전에 거치는 단계는?', back: '번데기', detail: '배추흰나비는 알 → 애벌레 → 번데기 → 어른 나비 순서로 자라요.' },
+  { id: 'e2-sci-04', deck: 'sci', front: '씨에서 싹이 트는 것을 무엇이라고 할까요?', back: '발아', detail: '씨에서 싹이 트는 것을 발아라고 해요. 씨는 물과 공기, 알맞은 온도를 받으면 싹이 트요.' },
+  { id: 'e2-sci-05', deck: 'sci', front: '물체가 떨리면서 소리를 내는데, 이 떨리는 현상을 무엇이라고 할까요?', back: '진동', detail: '물체가 빠르게 떨리는 것을 진동이라고 해요. 진동이 공기를 통해 귀에 전해지면 소리로 들려요.' },
+  { id: 'e2-sci-06', deck: 'sci', front: '빛이 거울에 부딪혀 다른 방향으로 나아가는 현상을 무엇이라고 할까요?', back: '반사', detail: '빛이 거울에 부딪혀 튕겨 나가는 것을 반사라고 해요. 거울에 비친 모습이 보이는 것도 반사예요.' },
+  { id: 'e2-sci-07', deck: 'sci', front: '땅속에서 발견되는 옛날 생물의 흔적이나 유해를 무엇이라고 할까요?', back: '화석', detail: '화석은 옛날 생물의 몸이나 흔적이 땅속에서 굳어져 남은 것이에요.' },
+  { id: 'e3-sci-01', deck: 'sci', front: '태양계에서 가장 큰 행성은?', back: '목성', detail: '목성은 태양계에서 가장 큰 행성으로, 지구보다 지름이 약 11배 커요.' },
+  { id: 'e3-sci-02', deck: 'sci', front: '지구 주위를 도는 유일한 위성은?', back: '달', detail: '달은 지구의 유일한 위성이에요. 달은 지구를 향해 항상 같은 면을 보여 줘요.' },
+  { id: 'e3-sci-03', deck: 'sci', front: '북쪽 하늘에서 북극성을 찾을 때 이용하는 별자리는?', back: '큰곰자리', detail: '큰곰자리 국자 모양의 끝 두 별을 이어 늘리면 북극성을 찾을 수 있어요.' },
+  { id: 'e3-sci-04', deck: 'sci', front: '지구가 태양 주위를 도는 것을 무엇이라고 할까요?', back: '공전', detail: '지구가 태양 주위를 기울어진 채 도는 공전 때문에 계절이 바뀌어요.' },
+  { id: 'e3-sci-05', deck: 'sci', front: '물이 증발해 구름이 되고 다시 비로 내리는 과정을 무엇이라고 할까요?', back: '물의 순환', detail: '물은 증발, 응결, 강수를 거치며 바다와 하늘을 오가요. 이것을 물의 순환이라고 해요.' },
+  { id: 'e3-sci-06', deck: 'sci', front: '공기를 이루는 기체 중 사람이 숨 쉴 때 꼭 필요한 기체는?', back: '산소', detail: '공기에는 산소와 질소가 많이 들어 있어요. 사람은 산소를 들이마셔 숨을 쉬어요.' },
+  { id: 'e3-sci-07', deck: 'sci', front: '물에 물질이 골고루 녹아 있는 것을 무엇이라고 할까요?', back: '용액', detail: '물에 물질이 골고루 녹아 있는 것을 용액이라고 해요. 용액은 투명해요.' },
+  { id: 'e3-sci-08', deck: 'sci', front: '고무나 플라스틱처럼 전기가 잘 통하지 않는 물체를 무엇이라고 할까요?', back: '절연체', detail: '전기가 잘 통하지 않는 물체는 절연체, 전기가 잘 통하는 물체는 도체라고 해요.' },
+  { id: 'e3-sci-09', deck: 'sci', front: '땅속 마그마가 땅 밖으로 흘러나오는 곳을 무엇이라고 할까요?', back: '화산', detail: '땅속 마그마가 땅을 뚫고 올라와 흘러나오는 곳을 화산이라고 해요.' },
+  { id: 'e3-sci-10', deck: 'sci', front: '생태계에서 햇빛을 이용해 스스로 양분을 만드는 식물을 무엇이라고 할까요?', back: '생산자', detail: '생태계에서 식물은 스스로 양분을 만들어 생산자 역할을 해요.' },
+  { id: 'e3-sci-11', deck: 'sci', front: '온몸으로 피를 보내는 우리 몸의 펌프 기관은?', back: '심장', detail: '심장은 펌프처럼 피를 온몸으로 보내는 기관이에요.' },
+  { id: 'mid-sci-01', deck: 'sci', front: '원소를 원자 번호 순서로 배열해 비슷한 성질의 원소를 같은 세로줄에 놓은 표는?', back: '주기율표', detail: '주기율표는 원소를 원자 번호 순서로 배열하고, 비슷한 성질의 원소를 같은 세로줄에 놓은 표예요.' },
+  { id: 'mid-sci-02', deck: 'sci', front: '원자의 중심에 있으며 (+)전하를 띠는 부분은?', back: '원자핵', detail: '원자핵은 원자의 중심에 있으며 (+)전하를 띠어요. 전자는 그 주위를 돌아요.' },
+  { id: 'mid-sci-03', deck: 'sci', front: '전자를 잃어 (+)전하를 띤 입자는?', back: '양이온', detail: '전자를 잃으면 (+)전하를 띠는 양이온이, 전자를 얻으면 (-)전하를 띠는 음이온이 돼요.' },
+  { id: 'mid-sci-04', deck: 'sci', front: '식물이 빛에너지를 이용해 양분을 만드는 과정은?', back: '광합성', detail: '광합성은 식물이 빛에너지를 이용해 양분을 만들고 산소를 내보내는 과정이에요.' },
+  { id: 'mid-sci-05', deck: 'sci', front: '소화된 영양소를 몸속으로 흡수하는 주된 기관은?', back: '소장', detail: '소장에는 융털이 있어 영양소를 흡수해요. 대장은 물을 흡수하고 찌꺼기를 내보내요.' },
+  { id: 'mid-sci-06', deck: 'sci', front: '세포에서 포도당을 분해해 에너지를 얻는 과정은?', back: '호흡', detail: '세포에서 포도당을 산소와 함께 분해해 에너지를 얻는 과정을 호흡이라고 해요.' },
+  { id: 'mid-sci-07', deck: 'sci', front: '심장에서 온몸으로 혈액을 보내는 혈관은?', back: '동맥', detail: '동맥은 심장에서 나가는 혈관이고, 정맥은 심장으로 들어오는 혈관이에요.' },
+  { id: 'mid-sci-08', deck: 'sci', front: '죽은 생물과 배설물을 분해해 양분을 환경으로 돌려놓는 생물은?', back: '분해자', detail: '세균과 곰팡이 같은 분해자는 죽은 생물을 분해해 양분을 다시 환경으로 돌려놓아요.' },
+  { id: 'mid-sci-09', deck: 'sci', front: '힘과 운동 상태의 변화 사이의 관계를 설명한 법칙은?', back: '뉴턴 운동 법칙', detail: '뉴턴 운동 법칙은 힘과 물체의 운동 상태 변화 사이의 관계를 설명해요.' },
+  { id: 'mid-sci-10', deck: 'sci', front: '전류의 흐름을 방해하는 정도를 무엇이라고 할까요?', back: '저항', detail: '저항은 전류의 흐름을 방해하는 정도예요. 옴의 법칙에서 전류는 전압에 비례하고 저항에 반비례해요.' },
+  { id: 'mid-sci-11', deck: 'sci', front: '빛이 물과 공기처럼 서로 다른 물질의 경계에서 꺾이는 현상은?', back: '굴절', detail: '빛이 서로 다른 물질의 경계를 지날 때 꺾이는 현상을 굴절이라고 해요.' },
+  { id: 'mid-sci-12', deck: 'sci', front: '수많은 별과 성간 물질이 모인 큰 집합체를 무엇이라고 할까요?', back: '은하', detail: '은하는 수많은 별과 성단, 성간 물질이 중력으로 모인 큰 집합체예요.' },
+  /* ---- 추가: 국어 맞춤법·용어·사자성어 33장 (qa-amgicut 자체 검수 데이터) ---- */
+  { id: 'e1-kor-01', deck: 'kor', front: '\'티끌 모아 ____\' — 작은 것도 모으면 크게 된다는 뜻의 속담에서 빈칸에 들어갈 말은?', back: '태산', detail: '\'티끌 모아 태산\'은 작은 먼지도 모으면 큰 산이 된다는 뜻이에요.' },
+  { id: 'e1-kor-02', deck: 'kor', front: '\'낮말은 새가 듣고 밤말은 ____가 듣는다\'에서 빈칸에 들어갈 말은?', back: '쥐', detail: '\'낮말은 새가 듣고 밤말은 쥐가 듣는다\'는 아무도 없다고 해도 말을 조심하라는 뜻이에요.' },
+  { id: 'e1-kor-03', deck: 'kor', front: '\'되어\'를 줄여 쓴 말은 \'되\'와 \'돼\' 중 무엇일까요?', back: '돼', detail: '\'되어\'를 줄이면 \'돼\'가 돼요. \'안 돼\'는 \'안 되어\'를 줄인 말이에요.' },
+  { id: 'e1-kor-04', deck: 'kor', front: '어른께 \'밥\'을 높여 이르는 말은 무엇일까요?', back: '진지', detail: '어른께는 \'밥\' 대신 \'진지\'라고 높여 말해요.' },
+  { id: 'e1-kor-05', deck: 'kor', front: '\'먹지 아니한다\'를 줄인 말은 \'먹지 않는다\'와 \'먹지 안는다\' 중 무엇일까요?', back: '않는다', detail: '\'아니하다\'를 줄이면 \'않다\'가 돼요. 그래서 \'먹지 않는다\'가 맞아요.' },
+  { id: 'e1-kor-06', deck: 'kor', front: '날짜를 물을 때 \'몇 일\'과 \'며칠\' 중 맞는 말은 무엇일까요?', back: '며칠', detail: '\'며칠\'이 맞는 표현이고, \'몇 일\'은 틀린 표현이에요.' },
+  { id: 'e2-kor-01', deck: 'kor', front: '하늘과 땅처럼 차이가 아주 크다는 뜻의 사자성어는?', back: '천지차이', detail: '천지차이(天地之差)는 하늘과 땅의 차이처럼 두 대상이 아주 다르다는 뜻이에요.' },
+  { id: 'e2-kor-03', deck: 'kor', front: '\'가랑비에 옷 ____ 줄 모른다\' — 작은 일도 반복되면 크게 된다는 속담의 빈칸은?', back: '젖는', detail: '\'가랑비에 옷 젖는 줄 모른다\'는 작은 일도 계속되면 나중에 큰일이 된다는 뜻이에요.' },
+  { id: 'e2-kor-04', deck: 'kor', front: '\'같지 않다\'는 뜻의 \'다르다\'와 \'맞지 않다\'는 뜻의 \'틀리다\' 중, 계산이 맞지 않을 때 써야 하는 말은?', back: '틀리다', detail: '계산이 맞지 않을 때는 \'틀리다\', 서로 같지 않을 때는 \'다르다\'를 써요.' },
+  { id: 'e2-kor-05', deck: 'kor', front: '\'먹다\'를 높여 이르는 말은 무엇일까요?', back: '드시다', detail: '어른께는 \'먹다\' 대신 \'드시다\'로 높여 말해요.' },
+  { id: 'e2-kor-06', deck: 'kor', front: '문단에서 중심 생각을 나타내는 문장을 무엇이라고 할까요?', back: '중심 문장', detail: '중심 문장은 문단의 중심 생각을 담은 문장으로, 첫 부분이나 끝부분에 오는 경우가 많아요.' },
+  { id: 'e2-kor-07', deck: 'kor', front: '어떤 사실이나 정보를 알기 쉽게 풀어 쓴 글을 무엇이라고 할까요?', back: '설명문', detail: '설명문은 읽는 사람에게 어떤 사실이나 정보를 알기 쉽게 알려 주는 글이에요.' },
+  { id: 'e3-kor-01', deck: 'kor', front: '도끼를 갈아 바늘을 만든다는 뜻으로, 꾸준히 노력하면 이룬다는 사자성어는?', back: '마부작침', detail: '마부작침(磨斧作針)은 도끼를 갈아서 바늘을 만든다는 뜻으로, 꾸준한 노력을 이르는 말이에요.' },
+  { id: 'e3-kor-04', deck: 'kor', front: '\'가는 말이 고와야 오는 말이 ____\' — 남에게 말을 좋게 해야 자기에게도 좋은 말이 온다는 속담의 빈칸은?', back: '곱다', detail: '\'가는 말이 고와야 오는 말이 곱다\'는 말을 고운 말로 해야 좋은 말을 듣는다는 뜻이에요.' },
+  { id: 'e3-kor-05', deck: 'kor', front: '\'어떻게 해\'를 줄인 말의 올바른 표기는 \'어떡해\'와 \'어떻해\' 중 무엇일까요?', back: '어떡해', detail: '\'어떡해\'가 맞는 표기예요. \'어떻게 해\'가 줄어든 말이에요.' },
+  { id: 'e3-kor-06', deck: 'kor', front: '어느 지역에서나 두루 쓰이는 말을 무엇이라고 할까요?', back: '표준어', detail: '표준어는 교양 있는 사람들이 두루 쓰는 현대 서울말을 기준으로 정한 말이에요.' },
+  { id: 'e3-kor-07', deck: 'kor', front: '\'주다\'를 높여 이르는 말은 무엇일까요?', back: '드리다', detail: '윗사람에게 무엇을 줄 때는 \'주다\' 대신 \'드리다\'라고 높여 말해요.' },
+  { id: 'e3-kor-08', deck: 'kor', front: '어떤 대상을 다른 대상에 빗대어 나타내는 표현 방법은?', back: '비유', detail: '비유는 대상을 다른 대상에 빗대어 더 생생하고 재미있게 표현하는 방법이에요.' },
+  { id: 'e3-kor-09', deck: 'kor', front: '시에서 행이 모여 이루어진 덩어리를 무엇이라고 할까요?', back: '연', detail: '시에서 한 줄은 행, 행이 모인 덩어리는 연이라고 해요.' },
+  { id: 'e3-kor-10', deck: 'kor', front: '글쓴이가 나타내려는 핵심 생각을 무엇이라고 할까요?', back: '주제', detail: '주제는 글쓴이가 글을 통해 나타내려는 중심 생각이에요.' },
+  { id: 'e3-kor-11', deck: 'kor', front: '우리나라 최초의 한글 소설 《홍길동전》을 쓴 사람은?', back: '허균', detail: '허균은 《홍길동전》을 한글로 쓴 조선의 문인이에요.' },
+  { id: 'mid-kor-01', deck: 'kor', front: '고생 끝에 즐거움이 온다는 뜻의 사자성어는?', back: '고진감래', detail: '고진감래(苦盡甘來)는 고생이 다하면 즐거움이 온다는 뜻이에요.' },
+  { id: 'mid-kor-02', deck: 'kor', front: '눈 위에 또 서리가 내린다는 뜻으로, 어려운 일이 겹쳐 일어남을 이르는 사자성어는?', back: '설상가상', detail: '설상가상(雪上加霜)은 어려운 일이 거듭되어 더 나빠지는 것을 이르는 말이에요.' },
+  { id: 'mid-kor-03', deck: 'kor', front: '물건을 보면 가지고 싶은 마음이 생긴다는 뜻의 사자성어는?', back: '견물생심', detail: '견물생심(見物生心)은 물건을 보면 그것을 가지고 싶은 마음이 생긴다는 뜻이에요.' },
+  { id: 'mid-kor-04', deck: 'kor', front: '\'호랑이도 제 말 하면 ____\' — 뒤에서 남 이야기를 하면 그 사람이 올 수 있으니 조심하라는 속담의 빈칸은?', back: '온다', detail: '\'호랑이도 제 말 하면 온다\'는 남을 험담하면 그 사람이 들을 수도 있다는 뜻이에요.' },
+  { id: 'mid-kor-05', deck: 'kor', front: '남에게 들은 말을 전할 때, \'간다고 해\'를 줄여 \'간대\'와 \'간데\' 중 맞는 표현은?', back: '간대', detail: '\'-대\'는 남에게 들은 말을 전할 때, \'-데\'는 직접 보고 느낀 것을 말할 때 써요.' },
+  { id: 'mid-kor-06', deck: 'kor', front: '사람이나 사물의 움직임을 나타내는 품사는?', back: '동사', detail: '동사는 움직임을, 형용사는 상태나 성질을 나타내는 품사예요.' },
+  { id: 'mid-kor-07', deck: 'kor', front: '\'누가 무엇을 한다\'에서 \'누가\'에 해당하는 문장 성분은?', back: '주어', detail: '주어는 문장에서 동작이나 상태의 주체를 나타내는 성분이에요.' },
+  { id: 'mid-kor-08', deck: 'kor', front: '동작의 대상이 되는 문장 성분은?', back: '목적어', detail: '목적어는 \'무엇을/누구를\'에 해당하며, 주로 조사 \'을/를\'이 붙어요.' },
+  { id: 'mid-kor-09', deck: 'kor', front: '시에서 반복과 변화로 느껴지는 리듬감을 무엇이라고 할까요?', back: '운율', detail: '운율은 시를 읽을 때 느껴지는 말의 리듬감이에요.' },
+  { id: 'mid-kor-10', deck: 'kor', front: '겉으로 말한 뜻과 반대로 표현해 뜻을 강조하는 방법은?', back: '반어', detail: '반어는 말한 뜻과 반대로 표현해 진짜 뜻을 강조하는 방법이에요.' },
+  { id: 'mid-kor-11', deck: 'kor', front: '작가가 꾸며 낸 이야기를 산문으로 쓴 문학 갈래는?', back: '소설', detail: '소설은 작가가 꾸며 낸 이야기를 산문으로 쓴 문학으로, 인물·사건·배경이 있어요.' },
+  { id: 'mid-kor-12', deck: 'kor', front: '한 단어에 여러 가지 뜻이 담긴 낱말을 무엇이라고 할까요?', back: '다의어', detail: '다의어는 하나의 단어에 여러 뜻이 있는 낱말이에요. \'머리\'는 몸의 윗부분, 생각, 가장 윗부분 등의 뜻이 있어요.' },
+  /* ---- 추가: 역사 핵심 36장 (qa-amgicut 자체 검수 데이터) ---- */
+  { id: 'e1-his-01', deck: 'his', front: '우리나라 국기 이름은?', back: '태극기', detail: '태극기는 흰 바탕 가운데 붉은색과 파란색의 태극 문양, 네 모서리의 건곤감리 4괘로 이루어져 있어요.' },
+  { id: 'e1-his-02', deck: 'his', front: '백성이 쉽게 글을 읽도록 한글을 만든 조선의 임금은?', back: '세종대왕', detail: '세종대왕은 1443년에 훈민정음(한글)을 만들고 1446년에 널리 펴냈어요.' },
+  { id: 'e1-his-03', deck: 'his', front: '임진왜란 때 거북선을 이끌고 왜군을 물리친 장군은?', back: '이순신', detail: '이순신 장군은 거북선을 앞세워 한산도 대첩 등에서 큰 승리를 거뒀어요.' },
+  { id: 'e1-his-04', deck: 'his', front: '우리나라가 일본의 지배에서 벗어나 나라를 되찾은 날은 몇 월 며칠일까요?', back: '8월 15일', detail: '8월 15일은 광복절이에요. 1945년에 나라를 되찾은 날이에요.' },
+  { id: 'e1-his-05', deck: 'his', front: '우리 겨레가 처음 세운 나라 이름은?', back: '고조선', detail: '고조선은 단군왕검이 세운 우리 역사상 첫 나라로 알려져 있어요.' },
+  { id: 'e1-his-06', deck: 'his', front: '옛날에 있었던 일과 그 일을 조사하고 기록한 것을 무엇이라고 할까요?', back: '역사', detail: '역사는 옛날 사람들이 살아온 일과 그것을 조사해 기록한 것이에요.' },
+  { id: 'e2-his-01', deck: 'his', front: '고구려, 백제, 신라를 함께 부르는 말은?', back: '삼국', detail: '고구려, 백제, 신라가 각자 나라를 이루고 힘을 키운 시기를 삼국 시대라고 해요.' },
+  { id: 'e2-his-02', deck: 'his', front: '경주에 있는 석굴암과 불국사를 지은 나라는?', back: '신라', detail: '석굴암과 불국사는 신라 사람들이 만든 문화유산이에요.' },
+  { id: 'e2-his-03', deck: 'his', front: '676년에 백제와 고구려의 옛 땅을 합쳐 삼국을 통일한 신라의 왕은?', back: '문무왕', detail: '신라 문무왕은 676년에 삼국을 통일했어요. 이후 신라는 한반도 중남부를 다스렸어요.' },
+  { id: 'e2-his-04', deck: 'his', front: '918년에 고려를 세운 사람은?', back: '왕건', detail: '왕건은 918년에 고려를 세우고 고구려의 후손임을 내세웠어요.' },
+  { id: 'e2-his-05', deck: 'his', front: '1392년에 조선을 세운 사람은?', back: '이성계', detail: '이성계는 1392년에 조선을 세우고 나라 이름을 조선이라고 했어요.' },
+  { id: 'e2-his-06', deck: 'his', front: '1592년에 일본이 우리나라를 침략해 일어난 전쟁은?', back: '임진왜란', detail: '1592년 일본의 도요토미 히데요시가 쳐들어와 7년 동안 전쟁이 이어졌어요.' },
+  { id: 'e2-his-07', deck: 'his', front: '1919년 3월 1일에 우리 민족이 만세를 부르며 독립을 외친 운동은?', back: '3·1 운동', detail: '3·1 운동은 1919년 3월 1일, 민족 대표가 독립 선언서를 읽으며 시작되었어요.' },
+  { id: 'e3-his-01', deck: 'his', front: '신석기 시대 사람들이 새로 하게 된 일은?', back: '농사', detail: '신석기 시대에는 빗살무늬 토기를 쓰고, 씨를 뿌려 농사를 짓기 시작했어요.' },
+  { id: 'e3-his-02', deck: 'his', front: '고조선의 사회 질서를 알려 주는 법은?', back: '8조법', detail: '고조선에는 8조법이 있었어요. 오늘날에는 그중 3개 조항이 전해져요.' },
+  { id: 'e3-his-03', deck: 'his', front: '고구려의 영토를 크게 넓히고 \'영락\'이라는 연호를 쓴 왕은?', back: '광개토대왕', detail: '광개토대왕은 고구려의 영토를 크게 넓히고 \'영락\'이라는 연호를 썼어요.' },
+  { id: 'e3-his-04', deck: 'his', front: '백제가 가장 넓은 영토를 차지하며 전성기를 누렸을 때의 왕은?', back: '근초고왕', detail: '4세기 근초고왕 때 백제는 전성기를 누렸어요. 고흥이 역사책 《서기》를 편찬하기도 했어요.' },
+  { id: 'e3-his-05', deck: 'his', front: '신라에서 중요한 나랏일을 귀족들이 모여 만장일치로 정하던 회의는?', back: '화백 회의', detail: '화백 회의는 신라의 귀족들이 모여 만장일치로 나랏일을 정하던 회의예요.' },
+  { id: 'e3-his-06', deck: 'his', front: '낙동강 하류에 있던 나라로 철이 풍부해 철기 문화가 발달한 나라는?', back: '가야', detail: '가야는 낙동강 하류에 자리 잡고 철이 풍부해 철기 문화를 꽃피웠어요.' },
+  { id: 'e3-his-07', deck: 'his', front: '고구려 사람들이 고구려의 옛 땅에 세운 나라 발해의 첫 왕은?', back: '대조영', detail: '698년 대조영이 고구려 유민과 말갈인을 이끌고 발해를 세웠어요.' },
+  { id: 'e3-his-08', deck: 'his', front: '거란의 침입을 외교 담판으로 물리치고 강동 6주를 얻은 고려의 관리?', back: '서희', detail: '서희는 거란의 장수 소손녕과 외교 담판을 벌여 강동 6주를 얻었어요.' },
+  { id: 'e3-his-09', deck: 'his', front: '몽골의 침입을 부처의 힘으로 물리치려고 만든 불교 경전은?', back: '팔만대장경', detail: '몽골의 침입을 막고자 고려 사람들은 팔만대장경을 만들었어요.' },
+  { id: 'e3-his-10', deck: 'his', front: '측우기와 자격루를 만든 조선의 과학자는?', back: '장영실', detail: '장영실은 측우기, 자격루, 앙부일구 같은 과학 기구를 만들었어요.' },
+  { id: 'e3-his-11', deck: 'his', front: '3·1 운동 이후 중국 상하이에 세운 정부는?', back: '대한민국 임시정부', detail: '대한민국 임시정부는 1919년 3·1 운동을 계기로 상하이에서 세워졌어요.' },
+  { id: 'mid-his-01', deck: 'his', front: '구석기 시대 사람들이 사냥에 사용한 대표적인 뗀석기는?', back: '주먹도끼', detail: '구석기 시대에는 돌을 깨서 만든 뗀석기인 주먹도끼를 사냥에 썼어요.' },
+  { id: 'mid-his-02', deck: 'his', front: '부여에서 12월에 하늘에 제사를 지내던 풍습은?', back: '영고', detail: '부여에서는 12월에 영고라는 제천 행사를 열고 하늘에 제사를 지냈어요.' },
+  { id: 'mid-his-03', deck: 'his', front: '신라에서 혈통에 따라 관등 승진을 제한한 신분 제도는?', back: '골품제', detail: '골품제는 신라에서 혈족에 따라 벼슬의 한계를 정한 신분 제도예요.' },
+  { id: 'mid-his-04', deck: 'his', front: '통일 신라가 전국을 나눈 지방 행정 구역은?', back: '9주 5소경', detail: '통일 신라는 전국을 9주 5소경으로 나누어 다스렸어요.' },
+  { id: 'mid-his-05', deck: 'his', front: '발해가 가장 넓은 영토를 차지한 전성기를 이르는 말은?', back: '해동성국', detail: '발해는 선왕 때 전성기를 맞아 \'바다 동쪽의 성대한 나라\'라는 뜻의 해동성국이라 불렸어요.' },
+  { id: 'mid-his-06', deck: 'his', front: '고려 광종이 노비의 신분을 씻어 주기 위해 실시한 법은?', back: '노비안검법', detail: '광종은 노비안검법을 실시해 호족의 세력을 약화시키고 왕권을 강화했어요.' },
+  { id: 'mid-his-07', deck: 'his', front: '몽골에 맞서 끝까지 항쟁한 고려의 부대는?', back: '삼별초', detail: '삼별초는 강화도에서 진도, 제주도로 옮겨 가며 몽골에 항쟁했어요.' },
+  { id: 'mid-his-08', deck: 'his', front: '1948년 8월 15일에 수립된 우리나라 정부는?', back: '대한민국 정부', detail: '1948년 8월 15일에 대한민국 정부가 수립되었어요.' },
+  { id: 'mid-his-09', deck: 'his', front: '광해군 때 토지 대신 쌀 등으로 세금을 내게 한 제도는?', back: '대동법', detail: '대동법은 광해군 때 처음 실시되어 토지 결수에 따라 쌀로 세금을 내게 한 제도예요.' },
+  { id: 'mid-his-10', deck: 'his', front: '조선 후기에 현실을 개혁하고 백성의 생활을 나아지게 하려고 연구한 학문은?', back: '실학', detail: '실학은 조선 후기 농업과 상공업의 발달을 바탕으로 현실 문제를 해결하려 한 학문이에요.' },
+  { id: 'mid-his-11', deck: 'his', front: '1876년에 일본과 맺은 우리나라 최초의 근대적 조약은?', back: '강화도 조약', detail: '1876년에 맺은 강화도 조약은 우리나라 최초의 근대적 조약이자 불평등 조약이었어요.' },
+  { id: 'mid-his-12', deck: 'his', front: '평양에서 시작된 \'내 살림 내 것으로\'라는 구호의 경제 운동은?', back: '물산장려운동', detail: '1920년 평양에서 시작된 물산장려운동은 우리 물건을 사고 쓰자는 운동이에요.' },
+  /* ---- 추가: 사회·경제 핵심 36장 (qa-amgicut 자체 검수 데이터) ---- */
+  { id: 'e1-soc-01', deck: 'soc', front: '우리나라의 수도는 어디일까요?', back: '서울', detail: '서울은 우리나라의 수도로, 한강이 도시를 가로질러 흘러요.' },
+  { id: 'e1-soc-02', deck: 'soc', front: '우리나라를 나타내는 꽃인 국화는 무엇일까요?', back: '무궁화', detail: '무궁화는 \'영원히 피고 또 피어 지지 않는다\'는 뜻을 담은 우리나라의 국화예요.' },
+  { id: 'e1-soc-03', deck: 'soc', front: '편지를 보내거나 소포를 부치려면 어디에 가야 할까요?', back: '우체국', detail: '편지와 소포를 보내는 곳은 우체국이에요. 동네마다 우체국이 있어요.' },
+  { id: 'e1-soc-04', deck: 'soc', front: '불이 났을 때 불을 끄러 오는 곳은 어디일까요?', back: '소방서', detail: '소방서는 불을 끄고 다친 사람을 구하는 일을 해요. 불이 나면 119에 알려요.' },
+  { id: 'e1-soc-05', deck: 'soc', front: '길을 건널 때 사람이 건너도록 그어진 곳은 무엇이라고 할까요?', back: '횡단보도', detail: '길을 건널 때는 초록불일 때 횡단보도로 건너야 안전해요.' },
+  { id: 'e1-soc-06', deck: 'soc', front: '쓰고 남은 돈을 아껴 모으는 것을 무엇이라고 할까요?', back: '저축', detail: '저축은 필요한 곳에 쓴 뒤 남은 돈을 아껴 모아 두는 것이에요.' },
+  { id: 'e2-soc-01', deck: 'soc', front: '지도에서 위쪽은 어느 방향을 가리킬까요?', back: '북쪽', detail: '지도는 대부분 위쪽이 북쪽이에요. 그래서 위가 북, 아래가 남, 왼쪽이 서, 오른쪽이 동이에요.' },
+  { id: 'e2-soc-02', deck: 'soc', front: '남한에서 가장 긴 강은?', back: '낙동강', detail: '낙동강은 약 513km로 남한에서 가장 긴 강이에요. 경상도 지역을 지나 바다로 흘러요.' },
+  { id: 'e2-soc-03', deck: 'soc', front: '제주도에 있는, 남한에서 가장 높은 산은?', back: '한라산', detail: '한라산은 해발 1,947m로 남한에서 가장 높은 산이에요.' },
+  { id: 'e2-soc-04', deck: 'soc', front: '쌀과 채소를 기르는 일을 무엇이라고 할까요?', back: '농업', detail: '쌀, 채소, 과일처럼 땅을 이용해 식물을 기르는 일은 농업이에요.' },
+  { id: 'e2-soc-05', deck: 'soc', front: '물건을 사고파는 곳을 무엇이라고 할까요?', back: '시장', detail: '시장은 물건을 사고파는 곳이에요. 사람들이 모여 물건을 팔고 사요.' },
+  { id: 'e2-soc-06', deck: 'soc', front: '물건을 살 때 내야 하는 돈의 값을 무엇이라고 할까요?', back: '가격', detail: '가격은 물건을 살 때 내야 하는 돈의 값이에요. 파는 곳에 따라 가격이 다를 수 있어요.' },
+  { id: 'e2-soc-07', deck: 'soc', front: '옛날의 문화가 담긴 소중한 유산을 무엇이라고 할까요?', back: '문화유산', detail: '문화유산은 옛사람들이 남긴 건물, 그림, 글처럼 소중한 유산이에요.' },
+  { id: 'e3-soc-01', deck: 'soc', front: '국민이 나라의 주인으로서 정치에 참여하는 정치를 무엇이라고 할까요?', back: '민주주의', detail: '민주주의는 나라의 주인이 국민이고, 국민이 대표를 뽑아 정치를 맡기는 제도예요.' },
+  { id: 'e3-soc-02', deck: 'soc', front: '국가의 최고 법으로 국민의 기본권을 보장하는 법은?', back: '헌법', detail: '헌법은 우리나라의 가장 기본이 되는 법으로, 국민의 권리와 나라의 틀을 정해요.' },
+  { id: 'e3-soc-03', deck: 'soc', front: '법을 만드는 입법부는 어느 기관일까요?', back: '국회', detail: '국회는 국민이 뽑은 국회의원들로 이루어져 있으며 법을 만드는 입법부예요.' },
+  { id: 'e3-soc-04', deck: 'soc', front: '국가 권력을 입법부·행정부·사법부로 나누어 서로 견제하게 하는 원리는?', back: '삼권분립', detail: '삼권분립은 국가 권력을 국회(입법)·정부(행정)·법원(사법)으로 나누어 한곳에 모이지 않게 하는 원리예요.' },
+  { id: 'e3-soc-05', deck: 'soc', front: '법에 따라 재판을 하는 사법부는 어느 기관일까요?', back: '법원', detail: '법원은 법에 따라 재판을 하며 정의를 실현하는 사법부예요.' },
+  { id: 'e3-soc-06', deck: 'soc', front: '국민이 대통령이나 국회의원을 뽑는 일을 무엇이라고 할까요?', back: '선거', detail: '선거는 국민이 대표를 뽑는 일이에요. 우리나라는 만 18세 이상이면 투표할 수 있어요.' },
+  { id: 'e3-soc-07', deck: 'soc', front: '지역의 일을 지역 주민이 스스로 결정하는 제도는?', back: '지방 자치', detail: '지방 자치는 지역의 일을 주민이 뽑은 지방 의회와 단체장이 스스로 결정하는 제도예요.' },
+  { id: 'e3-soc-08', deck: 'soc', front: '사람이라면 누구나 태어날 때부터 누려야 할 기본 권리는?', back: '인권', detail: '인권은 사람이 사람답게 살아가기 위해 누려야 할 기본적인 권리예요.' },
+  { id: 'e3-soc-09', deck: 'soc', front: '나라 살림을 위해 국민이 내는 돈은 무엇이라고 할까요?', back: '세금', detail: '세금은 나라 살림에 필요한 돈으로, 도로·학교·소방 같은 공공 서비스에 쓰여요.' },
+  { id: 'e3-soc-10', deck: 'soc', front: '물건을 사려고 하는 사람들의 정도를 \'수요\'라고 하면, 팔려고 하는 정도는 무엇이라고 할까요?', back: '공급', detail: '수요가 공급보다 많으면 물건이 귀해져 가격이 오르는 경우가 많아요.' },
+  { id: 'e3-soc-11', deck: 'soc', front: '우리나라 영토의 동쪽 끝에 있는 섬은?', back: '독도', detail: '독도는 우리나라 영토의 동쪽 끝에 있는 섬이에요. 동해의 울릉도에서 동쪽으로 더 가 있어요.' },
+  { id: 'mid-soc-01', deck: 'soc', front: '헌법이 보장하는 국민의 꼭 필요한 권리를 무엇이라고 할까요?', back: '기본권', detail: '기본권은 헌법이 국민에게 보장하는 꼭 필요한 권리예요.' },
+  { id: 'mid-soc-02', deck: 'soc', front: '학교에 다니며 배울 수 있는 권리를 무엇이라고 할까요?', back: '교육권', detail: '교육권은 누구나 학교에 다니며 배울 수 있는 권리예요.' },
+  { id: 'mid-soc-03', deck: 'soc', front: '소득이 있는 국민이 세금을 내야 하는 의무는?', back: '납세의 의무', detail: '납세의 의무는 국민이 세금을 낼 의무로, 헌법에 정한 국민의 기본 의무예요.' },
+  { id: 'mid-soc-04', deck: 'soc', front: '국회가 대통령의 헌법 위반을 이유로 처벌을 요구하는 것을 무엇이라고 할까요?', back: '탄핵 소추', detail: '국회는 대통령 등 고위 공무원의 헌법 위반을 이유로 탄핵 소추를 할 수 있어요.' },
+  { id: 'mid-soc-05', deck: 'soc', front: '법률을 집행하며 나라 살림을 맡는 기관은?', back: '행정부', detail: '행정부는 법을 집행하며 국정을 운영하는 기관으로, 대통령을 중심으로 해요.' },
+  { id: 'mid-soc-06', deck: 'soc', front: '법률이 헌법에 어긋나는지 판단하는 기관은?', back: '헌법재판소', detail: '헌법재판소는 법률의 위헌 여부를 판단하고 탄핵을 최종 결정하는 기관이에요.' },
+  { id: 'mid-soc-07', deck: 'soc', front: '여러 선택 중 하나를 고를 때 포기한 것 중 가장 아쉬운 가치를 무엇이라고 할까요?', back: '기회비용', detail: '기회비용은 하나를 선택하면서 포기한 것들 중 가장 가치 있는 것이에요.' },
+  { id: 'mid-soc-08', deck: 'soc', front: '이윤을 얻기 위해 상품과 서비스를 생산하는 곳은?', back: '기업', detail: '기업은 이윤을 얻기 위해 상품과 서비스를 생산하고 판매하는 곳이에요.' },
+  { id: 'mid-soc-09', deck: 'soc', front: '한 나라에서 일정 기간에 생산된 최종 재화와 서비스의 가치를 모두 합한 것은?', back: '국내총생산', detail: '국내총생산(GDP)은 한 나라 안에서 일정 기간 생산된 최종 재화와 서비스의 가치를 합한 것이에요.' },
+  { id: 'mid-soc-10', deck: 'soc', front: '세계에서 가장 넓고 인구가 많은 대륙은?', back: '아시아', detail: '아시아는 세계에서 가장 넓고 인구가 많은 대륙이에요.' },
+  { id: 'mid-soc-11', deck: 'soc', front: '나라 사이의 문제를 평화롭게 해결하기 위해 만든 국제기구는?', back: '유엔', detail: '유엔(UN)은 1945년에 창설된 국제기구로, 나라 간 분쟁을 평화롭게 해결하려고 해요.' },
+  { id: 'mid-soc-12', deck: 'soc', front: '사람들이 도시로 모여들어 도시 인구가 늘어나는 현상은?', back: '도시화', detail: '산업화가 진행되며 사람들이 일자리를 찾아 도시로 모여드는 것을 도시화라고 해요.' }
 ];
 
 const PET_STAGES = [
@@ -2372,6 +2628,21 @@ function ddayDiff(dd) {
 }
 function getFlashRec() { return Object.assign({ lastAt: 0, total: { plays: 0, known: 0, confused: 0 }, decks: {} }, LS.get('sq:flash', {}) || {}); }
 function flashDeckCards(deck) { return FLASH_CARDS.filter(function (c) { return c.deck === deck; }); }
+function flashCardById(id) { for (let i = 0; i < FLASH_CARDS.length; i++) { if (FLASH_CARDS[i].id === id) return FLASH_CARDS[i]; } return null; }
+/* 1회 FLASH_SESSION_SIZE(12)장 랜덤 추출 — 지난 판에서 헷갈렸던 카드(weak)를 먼저 넣는다 */
+function flashPickCards(deck) {
+  const all = flashDeckCards(deck);
+  if (all.length <= FLASH_SESSION_SIZE) return { cards: shuffle(all), weakCount: 0 };
+  const rec = getFlashRec();
+  const d = (rec.decks && rec.decks[deck]) || null;
+  const weakIds = (d && Array.isArray(d.weak)) ? d.weak : [];
+  const weakCards = []; const used = {};
+  weakIds.forEach(function (id) { if (used[id]) return; const c = flashCardById(id); if (c && c.deck === deck) { weakCards.push(c); used[id] = true; } });
+  const pickedWeak = shuffle(weakCards).slice(0, FLASH_SESSION_SIZE);
+  const rest = shuffle(all.filter(function (c) { return !used[c.id]; }));
+  const picked = pickedWeak.concat(rest.slice(0, FLASH_SESSION_SIZE - pickedWeak.length));
+  return { cards: shuffle(picked), weakCount: pickedWeak.length };
+}
 
 function allWrong() {
   return LS.keys('sq:wrong:').map(function (k) { return LS.get(k, null); }).filter(Boolean).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
@@ -3574,15 +3845,16 @@ function flashPanelHtml() {
     html += '<button class="flash-deck-chip' + (d.id === deck.id ? ' on' : '') + '" type="button" data-act="flash-deck:' + d.id + '" aria-pressed="' + (d.id === deck.id ? 'true' : 'false') + '">' + icon(d.icon, 'ic-sm') + d.name + ' <span class="cnt">' + flashDeckCards(d.id).length + '장</span></button>';
   });
   html += '</div>';
+  const pickN = Math.min(FLASH_SESSION_SIZE, cards.length);
   html += '<div class="flash-hero mt14"><span class="flash-hero-ico" style="background:color-mix(in srgb, ' + deck.color + ' 15%, var(--card));color:' + deck.color + '">' + icon(deck.icon) + '</span>' +
     '<div class="grow"><div class="q-title">' + deck.name + ' <span class="pill indigo">' + cards.length + '장</span></div>' +
-    '<div class="small muted mt6">1분 동안 카드를 뒤집어 확인해요. <b>헷갈려요</b> 카드는 다음 라운드에 다시 나와요!</div></div></div>';
-  html += '<button class="btn primary block mt14" id="flashStartBtn" type="button" data-act="flash-start">' + icon('clock', 'ic-sm') + ' 1분 암기 시작 · ' + deck.name + ' ' + cards.length + '장</button>';
+    '<div class="small muted mt6">1분 동안 카드를 뒤집어 확인해요. 한 번에 <b>' + pickN + '장</b>을 랜덤으로 뽑고, <b>헷갈렸던 카드</b>가 먼저 나와요!</div></div></div>';
+  html += '<button class="btn primary block mt14" id="flashStartBtn" type="button" data-act="flash-start">' + icon('clock', 'ic-sm') + ' 1분 암기 시작 · ' + pickN + '장 랜덤</button>';
   html += '<div class="small muted mt10" id="flashStat">' + (dstat
     ? '최근 기록: ' + (dstat.lastAt ? shortDate(dateStr(new Date(dstat.lastAt))) : '') + ' · 알아요 ' + (dstat.known || 0) + ' · 헷갈려요 ' + (dstat.confused || 0) + ' · 라운드 ' + (dstat.plays || 0) + '회' + (dstat.weak && dstat.weak.length ? ' · 다시 볼 카드 ' + dstat.weak.length + '장' : '')
     : '아직 이 덱의 기록이 없어요. 첫 1분을 시작해 볼까요?') + '</div>';
   html += '</section>';
-  html += '<section class="card flat mt14"><div class="notice">' + icon('info', 'ic-sm') + ' 카드를 탭하면 앞면 → 뒷면으로 뒤집혀요. <b>알아요</b>는 오늘 외운 카드, <b>헷갈려요</b>는 다음 라운드에 다시 나와요. 학습 기록은 <b>sq:flash</b>에 자동 저장돼요.</div></section>';
+  html += '<section class="card flat mt14"><div class="notice">' + icon('info', 'ic-sm') + ' 카드를 탭하면 앞면 → 뒷면으로 뒤집혀요. <b>알아요</b>는 오늘 외운 카드, <b>헷갈려요</b>는 다음 라운드에 다시 나와요. 학습 기록은 자동으로 저장돼요.</div></section>';
   return html;
 }
 
@@ -5217,13 +5489,15 @@ let flashTimerInt = null;
 function openFlash(deckId) {
   let deck = FLASH_DECKS[0];
   FLASH_DECKS.forEach(function (d) { if (d.id === deckId) deck = d; });
-  const cards = flashDeckCards(deck.id);
-  if (!cards.length) { toast('카드가 없어요.'); return; }
+  const allCount = flashDeckCards(deck.id).length;
+  if (!allCount) { toast('카드가 없어요.'); return; }
+  const pick = flashPickCards(deck.id);
   flashSession = {
     deck: deck.id, deckName: deck.name,
-    queue: shuffle(cards), round: 1, idx: 0,
+    queue: pick.cards, round: 1, idx: 0,
     known: 0, confused: 0, flipped: false, finished: false,
-    nextQueue: [], startAt: Date.now(), timeLimit: ECON.flashSec, endReason: '', savedWeak: []
+    nextQueue: [], startAt: Date.now(), timeLimit: ECON.flashSec, endReason: '', savedWeak: [],
+    deckTotal: allCount, weakIncluded: pick.weakCount
   };
   document.body.style.overflow = 'hidden';
   renderFlash();
@@ -5264,6 +5538,9 @@ function renderFlash() {
   let deck = FLASH_DECKS[0]; FLASH_DECKS.forEach(function (d) { if (d.id === s.deck) deck = d; });
   const total = s.queue.length;
   const prog = Math.round((s.idx / Math.max(1, total)) * 100);
+  const ansTag = deck.ansTag || '뜻';
+  const termCls = card.front.length > 40 ? ' t-xlong' : (card.front.length > 22 ? ' t-long' : '');
+  const ansCls = card.back.length > 12 ? ' a-long' : '';
   document.getElementById('quizRoot').innerHTML =
     '<div class="overlay quiz-lock" id="flashOverlay">' +
       '<div class="quiz-shell">' +
@@ -5280,17 +5557,18 @@ function renderFlash() {
               '<span class="flash-inner">' +
                 '<span class="flash-face front">' +
                   '<span class="flash-tag" style="color:' + deck.color + ';background:color-mix(in srgb, ' + deck.color + ' 14%, var(--card))">' + deck.name + '</span>' +
-                  '<span class="flash-term" id="flashTerm">' + esc(card.front) + '</span>' +
-                  '<span class="flash-tap-hint">탭해서 뜻 보기</span>' +
+                  '<span class="flash-term' + termCls + '" id="flashTerm">' + esc(card.front) + '</span>' +
+                  '<span class="flash-tap-hint">탭해서 ' + ansTag + ' 보기</span>' +
                 '</span>' +
                 '<span class="flash-face back">' +
-                  '<span class="flash-tag">뜻</span>' +
-                  '<span class="flash-answer" id="flashAnswer">' + esc(card.back) + '</span>' +
+                  '<span class="flash-tag">' + ansTag + '</span>' +
+                  '<span class="flash-answer' + ansCls + '" id="flashAnswer">' + esc(card.back) + '</span>' +
+                  (card.detail ? '<span class="flash-detail">' + esc(card.detail) + '</span>' : '') +
                   '<span class="flash-tap-hint">탭해서 앞면으로</span>' +
                 '</span>' +
               '</span>' +
             '</button>' +
-            '<div class="flash-round-note small muted" id="flashNote">' + (s.round > 1 ? '헷갈렸던 카드를 다시 보고 있어요 (' + total + '장)' : '카드를 탭해 뒤집고, 알아요 / 헷갈려요로 빠르게 넘겨요 · 헷갈려요 카드는 다음 라운드에 또 나와요') + '</div>' +
+            '<div class="flash-round-note small muted" id="flashNote">' + (s.round > 1 ? '헷갈렸던 카드를 다시 보고 있어요 (' + total + '장)' : ((s.weakIncluded ? '헷갈렸던 카드 ' + s.weakIncluded + '장 포함 · ' : '') + '카드를 탭해 뒤집고, 알아요 / 헷갈려요로 빠르게 넘겨요 · 헷갈려요 카드는 다음 라운드에 또 나와요')) + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="quiz-foot flash-foot">' +
